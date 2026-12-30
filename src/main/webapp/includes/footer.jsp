@@ -1,7 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <footer style="background: #0f172a; color: #cbd5e1; padding: 48px 0 24px; margin-top: 64px;">
     <div class="container">
-        <div style="display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.2fr; gap: 32px; margin-bottom: 36px;">
+        <div class="footer-grid">
             <div>
                 <a href="${pageContext.request.contextPath}/" class="logo" style="margin-bottom: 12px;">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">

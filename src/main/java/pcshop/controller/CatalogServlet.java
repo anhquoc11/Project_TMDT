@@ -62,8 +62,17 @@ public class CatalogServlet extends HttpServlet {
         req.setAttribute("selectedSort", sort);
         req.setAttribute("minPrice", minPrice != null ? minPriceParam : null);
         req.setAttribute("maxPrice", maxPrice != null ? maxPriceParam : null);
+        req.setAttribute("canonicalUrl", getBaseUrl(req) + req.getContextPath() + "/catalog");
 
         req.getRequestDispatcher("/catalog.jsp").forward(req, resp);
+    }
+
+    private String getBaseUrl(HttpServletRequest req) {
+        String scheme = req.getScheme();
+        int port = req.getServerPort();
+        boolean standardPort = ("http".equalsIgnoreCase(scheme) && port == 80)
+                || ("https".equalsIgnoreCase(scheme) && port == 443);
+        return scheme + "://" + req.getServerName() + (standardPort ? "" : ":" + port);
     }
 
     private String trimToNull(String value) {

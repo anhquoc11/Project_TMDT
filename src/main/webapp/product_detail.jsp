@@ -194,7 +194,7 @@
     }
 </style>
 
-<div class="container pd-shell">
+<div class="container pd-shell" data-product-view data-product-id="${product.id}">
     <div class="pd-breadcrumb">
         <a href="${pageContext.request.contextPath}/index.jsp">Trang chủ</a> /
         <a href="${pageContext.request.contextPath}/catalog">Sản phẩm</a> /
@@ -278,7 +278,9 @@
                                     </td>
                                     <td style="text-align: right; white-space: nowrap;">
                                         <c:if test="${v.inStock}">
-                                            <form action="${pageContext.request.contextPath}/cart" method="POST" style="margin: 0;">
+                                            <form action="${pageContext.request.contextPath}/cart" method="POST"
+                                                  data-track-event="add_to_cart" data-product-id="${product.id}"
+                                                  data-product-price="${v.price}" style="margin: 0;">
                                                 <input type="hidden" name="action" value="add">
                                                 <input type="hidden" name="variantId" value="${v.id}">
                                                 <button type="submit" class="pd-btn pd-btn-primary">

@@ -11,6 +11,7 @@ import pcshop.business.product.Review;
 import pcshop.business.user.User;
 import pcshop.dao.ProductDAO;
 import pcshop.dao.ReviewDAO;
+import pcshop.util.ProductSchemaMarkup;
 
 import java.io.IOException;
 import java.util.Date;
@@ -43,13 +44,35 @@ public class ProductDetailServlet extends HttpServlet {
         List<Review> reviews = reviewDAO.findByProductId(productId);
         double avgRating = reviewDAO.getAverageRating(productId);
         long reviewCount = reviewDAO.countByProductId(productId);
+        String baseUrl = getBaseUrl(req);
+        String productUrl = baseUrl + req.getServletPath() + "?id=" + productId;
+        String imageUrl = product.getDisplayImageUrl();
 
         req.setAttribute("product", product);
         req.setAttribute("reviews", reviews);
         req.setAttribute("avgRating", avgRating);
         req.setAttribute("reviewCount", reviewCount);
+        req.setAttribute("canonicalUrl", productUrl);
+        req.setAttribute("pageDescription", product.getDescription());
+        req.setAttribute("productJsonLd", ProductSchemaMarkup.create(
+                product,
+                reviews,
+                avgRating,
+                reviewCount,
+                productUrl,
+                imageUrl == null ? null : baseUrl + "/picture/" + imageUrl));
 
         req.getRequestDispatcher("/product_detail.jsp").forward(req, resp);
+    }
+
+    private String getBaseUrl(HttpServletRequest req) {
+        String scheme = req.getScheme();
+        int port = req.getServerPort();
+        boolean standardPort = ("http".equalsIgnoreCase(scheme) && port == 80)
+                || ("https".equalsIgnoreCase(scheme) && port == 443);
+        return scheme + "://" + req.getServerName()
+                + (standardPort ? "" : ":" + port)
+                + req.getContextPath();
     }
 
     @Override

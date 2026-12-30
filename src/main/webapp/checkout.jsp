@@ -42,7 +42,11 @@
             <p class="page-subtitle" style="margin-bottom: 0;">Điền thông tin nhận hàng và chọn phương thức thanh toán phù hợp.</p>
         </div>
 
-        <form action="${pageContext.request.contextPath}/checkout" method="post">
+        <form action="${pageContext.request.contextPath}/checkout" method="post"
+              data-track-event="begin_checkout" data-utm-attach>
+            <c:if test="${not empty error}">
+                <div class="alert alert-error" role="alert"><c:out value="${error}" /></div>
+            </c:if>
             <div class="split-layout">
                 <!-- CỘT TRÁI: ĐỊA CHỈ & PHƯƠNG THỨC THANH TOÁN -->
                 <div style="display: flex; flex-direction: column; gap: 20px;">
@@ -50,8 +54,8 @@
                         <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--navy-dark); margin-bottom: 16px;">1. Thông tin người nhận</h3>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
                             <div class="form-group">
-                                <label for="fullName">Họ và tên *</label>
-                                <input id="fullName" type="text" name="fullName" class="form-control" required placeholder="Nguyễn Văn A">
+                                <label for="receiverName">Họ và tên *</label>
+                                <input id="receiverName" type="text" name="receiverName" class="form-control" required placeholder="Nguyễn Văn A">
                             </div>
                             <div class="form-group">
                                 <label for="phone">Số điện thoại *</label>
@@ -63,8 +67,8 @@
                             <input id="email" type="email" name="email" class="form-control" placeholder="email@example.com">
                         </div>
                         <div class="form-group">
-                            <label for="address">Địa chỉ giao hàng chi tiết *</label>
-                            <textarea id="address" name="address" rows="3" class="form-control" required placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành..."></textarea>
+                            <label for="shippingAddress">Địa chỉ giao hàng chi tiết *</label>
+                            <textarea id="shippingAddress" name="shippingAddress" rows="3" class="form-control" required placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành..."></textarea>
                         </div>
                     </div>
 

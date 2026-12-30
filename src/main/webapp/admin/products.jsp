@@ -7,12 +7,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản lý Sản phẩm - PC Shop</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/admin.css?v=6">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/admin.css?v=8">
 </head>
 <body>
 <div class="admin-wrapper">
     <jsp:include page="/admin/_sidebar.jsp">
-        <jsp:param name="active" value="products" />
+        <jsp:param name="active" value="${param.view == 'inventory' ? 'inventory' : (param.view == 'components' ? 'components' : 'products')}" />
     </jsp:include>
 
     <main class="admin-main">
@@ -312,6 +312,121 @@
                 </div>
                 <button type="submit" class="btn">Thêm biến thể</button>
             </form>
+        </section>
+
+        <section class="admin-feature-section component-specs-section" id="component-specs">
+            <div class="admin-feature-heading">
+                <div>
+                    <span class="admin-eyebrow">PC COMPONENTS</span>
+                    <h2>Thông số linh kiện</h2>
+                    <p>Tra cứu thông số kỹ thuật và mở nhanh biểu mẫu chỉnh sửa linh kiện.</p>
+                </div>
+                <a class="btn btn-outline" href="${pageContext.request.contextPath}/admin/products">Quản lý sản phẩm</a>
+            </div>
+            <div class="admin-table-wrap">
+                <table class="admin-table admin-feature-table">
+                    <thead>
+                        <tr>
+                            <th>Linh kiện</th>
+                            <th>Loại</th>
+                            <th>Socket</th>
+                            <th>Chuẩn RAM</th>
+                            <th>Form factor</th>
+                            <th>Công suất</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <c:set var="hasComponents" value="${false}" />
+                        <c:forEach var="p" items="${products}">
+                            <c:if test="${p.productType == 'PCComponent'}">
+                                <c:set var="hasComponents" value="${true}" />
+                                <tr>
+                                    <td><strong class="admin-table-primary"><c:out value="${p.name}" /></strong></td>
+                                    <td><span class="spec-chip"><c:out value="${empty p.componentType ? 'Linh kiện PC' : p.componentType}" /></span></td>
+                                    <td><c:out value="${empty p.socket ? '-' : p.socket}" /></td>
+                                    <td><c:out value="${empty p.ramType ? '-' : p.ramType}" /></td>
+                                    <td><c:out value="${empty p.formFactor ? '-' : p.formFactor}" /></td>
+                                    <td><span class="power-chip">${p.powerConsumptionW} W</span></td>
+                                    <td>
+                                        <a href="${pageContext.request.contextPath}/admin/products?editProductId=${p.id}"
+                                           class="btn btn-outline btn-sm">Sửa thông số</a>
+                                    </td>
+                                </tr>
+                            </c:if>
+                        </c:forEach>
+                        <c:if test="${not hasComponents}">
+                            <tr><td colspan="7" class="admin-table-empty">Chưa có linh kiện PC nào.</td></tr>
+                        </c:if>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="admin-feature-section inventory-section" id="inventory">
+            <div class="admin-feature-heading">
+                <div>
+                    <span class="admin-eyebrow">INVENTORY CONTROL</span>
+                    <h2>Quản lý tồn kho</h2>
+                    <p>Theo dõi số lượng từng SKU và cập nhật tồn kho từ biểu mẫu biến thể.</p>
+                </div>
+                <div class="stock-legend">
+                    <span><i class="stock-dot stock-dot-ok"></i>Còn hàng</span>
+                    <span><i class="stock-dot stock-dot-low"></i>Sắp hết</span>
+                    <span><i class="stock-dot stock-dot-out"></i>Hết hàng</span>
+                </div>
+            </div>
+            <div class="admin-table-wrap">
+                <table class="admin-table admin-feature-table">
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>SKU</th>
+                            <th>Giá bán</th>
+                            <th>Tồn kho</th>
+                            <th>Trạng thái</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <c:set var="hasVariants" value="${false}" />
+                        <c:forEach var="p" items="${products}">
+                            <c:forEach var="v" items="${p.variants}">
+                                <c:set var="hasVariants" value="${true}" />
+                                <tr>
+                                    <td><strong class="admin-table-primary"><c:out value="${p.name}" /></strong></td>
+                                    <td><span class="sku-code"><c:out value="${v.sku}" /></span></td>
+                                    <td><fmt:formatNumber value="${v.price}" type="number" groupingUsed="true" /> đ</td>
+                                    <td><strong class="stock-quantity">${v.stockQuantity}</strong><span class="stock-unit">sản phẩm</span></td>
+                                    <td>
+                                        <c:choose>
+                                            <c:when test="${not v.active}">
+                                                <span class="stock-state stock-state-disabled">Ngừng bán</span>
+                                            </c:when>
+                                            <c:when test="${v.stockQuantity == 0}">
+                                                <span class="stock-state stock-state-out">Hết hàng</span>
+                                            </c:when>
+                                            <c:when test="${v.stockQuantity <= 5}">
+                                                <span class="stock-state stock-state-low">Sắp hết</span>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <span class="stock-state stock-state-ok">Còn hàng</span>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </td>
+                                    <td>
+                                        <a href="${pageContext.request.contextPath}/admin/products?editVariantId=${v.id}"
+                                           class="btn btn-outline btn-sm">Cập nhật</a>
+                                    </td>
+                                </tr>
+                            </c:forEach>
+                        </c:forEach>
+                        <c:if test="${not hasVariants}">
+                            <tr><td colspan="6" class="admin-table-empty">Chưa có biến thể sản phẩm để quản lý tồn kho.</td></tr>
+                        </c:if>
+                    </tbody>
+                </table>
+            </div>
         </section>
 
         <section class="card-box">

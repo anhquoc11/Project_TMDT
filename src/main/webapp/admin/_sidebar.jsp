@@ -18,16 +18,16 @@
         <div class="nav-section-label">Bán hàng &amp; Kho</div>
         <a href="${pageContext.request.contextPath}/admin/products" class="${param.active == 'products' ? 'nav-item active' : 'nav-item'}">🖥️ Sản phẩm</a>
         <a href="${pageContext.request.contextPath}/admin/categories" class="${param.active == 'categories' ? 'nav-item active' : 'nav-item'}">📁 Danh mục</a>
-        <a href="${pageContext.request.contextPath}/admin/pc-components" class="nav-item">⚙️ Thông số linh kiện</a>
-        <a href="${pageContext.request.contextPath}/admin/inventory" class="nav-item">📦 Quản lý kho</a>
+        <a href="${pageContext.request.contextPath}/admin/products?view=components#component-specs" class="${param.active == 'components' ? 'nav-item active' : 'nav-item'}">⚙️ Thông số linh kiện</a>
+        <a href="${pageContext.request.contextPath}/admin/products?view=inventory#inventory" class="${param.active == 'inventory' ? 'nav-item active' : 'nav-item'}">📦 Quản lý kho</a>
         <a href="${pageContext.request.contextPath}/admin/orders" class="${param.active == 'orders' ? 'nav-item active' : 'nav-item'}">🛍️ Đơn hàng</a>
-        <a href="${pageContext.request.contextPath}/admin/quotes" class="nav-item">📄 Báo giá PDF/QR</a>
+        <a href="${pageContext.request.contextPath}/pc-builder#quote" class="nav-item">📄 Báo giá PDF/QR</a>
         <a href="${pageContext.request.contextPath}/admin/transactions" class="nav-item">💳 Giao dịch VNPay</a>
 
         <div class="nav-section-label">Khách hàng &amp; Marketing</div>
         <a href="${pageContext.request.contextPath}/admin/users" class="${param.active == 'users' ? 'nav-item active' : 'nav-item'}">👥 Người dùng</a>
         <a href="${pageContext.request.contextPath}/admin/vouchers" class="${param.active == 'vouchers' ? 'nav-item active' : 'nav-item'}">🎟️ Voucher</a>
-        <a href="${pageContext.request.contextPath}/admin/marketing" class="nav-item">📣 Chiến dịch &amp; UTM</a>
+        <a href="${pageContext.request.contextPath}/admin/marketing.jsp" class="${param.active == 'marketing' ? 'nav-item active' : 'nav-item'}">📣 Chiến dịch &amp; UTM</a>
 
         <div class="nav-section-label">Hệ thống</div>
         <a href="${pageContext.request.contextPath}/admin/audit-logs" class="nav-item">🛡️ Nhật ký bảo mật</a>

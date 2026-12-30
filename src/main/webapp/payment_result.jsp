@@ -14,7 +14,8 @@
     <jsp:include page="/includes/header.jsp" />
 
     <main class="container page-shell">
-        <div class="panel-card" style="max-width: 560px; margin: 24px auto; text-align: center; padding: 48px 32px;">
+        <div class="panel-card" style="max-width: 560px; margin: 24px auto; text-align: center; padding: 48px 32px;"
+             data-payment-failed="${status != 'success'}">
             <c:choose>
                 <c:when test="${status == 'success'}">
                     <div style="width: 64px; height: 64px; border-radius: 50%; background: #ecfdf5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 18px;">✓</div>

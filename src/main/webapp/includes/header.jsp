@@ -6,13 +6,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><c:out value="${empty pageTitle ? 'PCShop - Linh kiện máy tính & Build PC' : pageTitle}"/></title>
+    <c:if test="${not empty pageDescription}">
+        <meta name="description" content="<c:out value='${pageDescription}'/>">
+    </c:if>
+    <c:if test="${not empty canonicalUrl}">
+        <link rel="canonical" href="<c:out value='${canonicalUrl}'/>">
+    </c:if>
+    <c:if test="${not empty remarketingSegment and not empty remarketingTitle}">
+        <meta name="pcshop-remarketing-segment" content="<c:out value='${remarketingSegment}'/>">
+        <meta name="pcshop-remarketing-title" content="<c:out value='${remarketingTitle}'/>">
+        <meta name="pcshop-remarketing-message" content="<c:out value='${remarketingMessage}'/>">
+        <meta name="pcshop-remarketing-cta" content="<c:out value='${remarketingCta}'/>">
+        <meta name="pcshop-remarketing-url" content="<c:out value='${remarketingUrl}'/>">
+    </c:if>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/main.css?v=5">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/main.css?v=6">
     <c:if test="${not empty extraCss}">
         <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/${extraCss}?v=5">
     </c:if>
+    <c:if test="${not empty productJsonLd}">
+        <script type="application/ld+json">${productJsonLd}</script>
+    </c:if>
+    <script src="${pageContext.request.contextPath}/js/utm-capture.js?v=1" defer></script>
+    <script src="${pageContext.request.contextPath}/js/site-tracking.js?v=1" defer></script>
+    <script src="${pageContext.request.contextPath}/js/remarketing.js?v=1" defer></script>
     <style>
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -245,6 +264,14 @@
         </div>
     </div>
 </header>
+
+<aside class="remarketing-banner" data-remarketing-placement hidden aria-label="Ưu đãi phù hợp">
+    <div>
+        <strong data-remarketing-title></strong>
+        <p data-remarketing-message></p>
+    </div>
+    <a class="remarketing-cta" data-remarketing-link></a>
+</aside>
 
 <main>
     <div class="container">

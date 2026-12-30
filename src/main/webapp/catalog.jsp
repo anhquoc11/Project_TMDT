@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="pageTitle" value="Danh sách sản phẩm - PCShop" scope="request"/>
+<c:set var="pageDescription" value="Tìm kiếm và lọc linh kiện máy tính, thiết bị công nghệ theo danh mục, mức giá và đánh giá tại PCShop." scope="request"/>
 <c:set var="extraCss" value="catalog.css" scope="request"/>
 <jsp:include page="/includes/header.jsp" />
 

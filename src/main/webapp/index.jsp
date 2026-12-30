@@ -1,6 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="pageTitle" value="PCShop - Linh kiện máy tính & Build PC" scope="request"/>
+<c:set var="pageDescription" value="Khám phá linh kiện PC chính hãng, xem đánh giá sản phẩm và xây dựng cấu hình máy tính phù hợp với PCShop." scope="request"/>
 <jsp:include page="/includes/header.jsp"/>
 
 <style>

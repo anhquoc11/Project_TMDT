@@ -4,7 +4,7 @@
 <c:set var="pageTitle" value="Đặt hàng thành công - PCShop"/>
 <jsp:include page="/includes/header.jsp"/>
 
-<div class="card success-card">
+<div class="card success-card" data-purchase-value="${not empty requestScope.order ? requestScope.order.totalAmount : ''}">
     <div class="success-icon">✓</div>
     <h1 style="font-size:1.6rem; color:var(--dark); margin-bottom:8px;">Đặt hàng thành công!</h1>
     <p style="color:var(--text-muted);">
