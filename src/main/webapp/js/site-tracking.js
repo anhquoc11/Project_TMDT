@@ -52,15 +52,18 @@
         }
     }
 
-    function track(eventName, properties) {
+    function track(eventName, properties, eventIdOverride) {
         if (!allowedEvents.has(eventName)) {
             throw new Error("Unsupported PCShop tracking event: " + eventName);
         }
+        const customEventId = (typeof eventIdOverride === "string" && eventIdOverride.trim())
+            ? eventIdOverride.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 64)
+            : "";
         const event = Object.assign({
             event_name: eventName,
-            event_id: window.crypto && window.crypto.randomUUID
+            event_id: customEventId || (window.crypto && window.crypto.randomUUID
                 ? window.crypto.randomUUID()
-                : Date.now().toString(36) + Math.random().toString(36).slice(2),
+                : Date.now().toString(36) + Math.random().toString(36).slice(2)),
             occurred_at: new Date().toISOString(),
             page_path: window.location.pathname,
             utm: window.PCShopAttribution ? window.PCShopAttribution.get() : null
@@ -117,13 +120,28 @@
 
     const purchase = document.querySelector("[data-purchase-value]");
     if (purchase && purchase.dataset.purchaseValue.trim()) {
-        track("purchase", {
+        const purchaseOrderId = (purchase.dataset.orderId || "").trim();
+        const purchaseEventId = (purchase.dataset.eventId || "").trim()
+            || (purchaseOrderId ? "purchase_order_" + purchaseOrderId : "");
+        const purchaseProps = {
             value: Number(purchase.dataset.purchaseValue),
             currency: "VND"
-        });
+        };
+        if (purchase.dataset.paymentMethod) {
+            purchaseProps.payment_method = purchase.dataset.paymentMethod;
+        }
+        track("purchase", purchaseProps, purchaseEventId);
     }
 
-    if (document.querySelector('[data-payment-failed="true"]')) {
-        track("payment_failed", {});
+    const failedPayment = document.querySelector('[data-payment-failed="true"]');
+    if (failedPayment) {
+        const failedOrderId = (failedPayment.dataset.orderId || "").trim();
+        const failedEventId = (failedPayment.dataset.eventId || "").trim()
+            || (failedOrderId ? "payment_failed_order_" + failedOrderId : "");
+        const failedProps = {};
+        if (failedPayment.dataset.paymentMethod) {
+            failedProps.payment_method = failedPayment.dataset.paymentMethod;
+        }
+        track("payment_failed", failedProps, failedEventId);
     }
 })();

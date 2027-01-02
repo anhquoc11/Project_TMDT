@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import pcshop.business.order.Order;
 import pcshop.dao.OrderDAO;
 import pcshop.service.AuditLogService;
+import pcshop.service.ConversionTrackingService;
 import pcshop.service.PaymentService;
 
 import java.io.IOException;
@@ -20,6 +21,7 @@ public class PaymentServlet extends HttpServlet {
     private final OrderDAO orderDAO = new OrderDAO();
     private final PaymentService paymentService = new PaymentService();
     private final AuditLogService auditLogService = new AuditLogService();
+    private final ConversionTrackingService conversionTrackingService = new ConversionTrackingService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -73,8 +75,17 @@ public class PaymentServlet extends HttpServlet {
                 outcome.message() + " | Mã GD: " + txCode
         );
 
+        // Phát sự kiện server-side idempotent với event_id cố định theo mã đơn
+        if (outcome.success()) {
+            conversionTrackingService.recordPurchase(req, outcome.order(), provider);
+        } else {
+            conversionTrackingService.recordPaymentFailed(req, outcome.order(), provider);
+        }
+
         req.setAttribute("status", outcome.success() ? "success" : "failed");
         req.setAttribute("orderCode", orderId);
+        req.setAttribute("orderAmount", outcome.order().getTotalAmount());
+        req.setAttribute("paymentMethod", provider);
         req.setAttribute("transactionCode", txCode);
         req.setAttribute("message", outcome.message());
         req.getRequestDispatcher("/payment_result.jsp").forward(req, resp);
@@ -144,8 +155,18 @@ public class PaymentServlet extends HttpServlet {
                 outcome.message() + " | ResponseCode=" + responseCode + " | Mã GD=" + txNo
         );
 
+        String provider = outcome.order().getPayment() != null && outcome.order().getPayment().getProvider() != null
+                ? outcome.order().getPayment().getProvider() : "VNPAY";
+        if (outcome.success()) {
+            conversionTrackingService.recordPurchase(req, outcome.order(), provider);
+        } else {
+            conversionTrackingService.recordPaymentFailed(req, outcome.order(), provider);
+        }
+
         req.setAttribute("status", outcome.success() ? "success" : "failed");
         req.setAttribute("orderCode", orderId);
+        req.setAttribute("orderAmount", outcome.order().getTotalAmount());
+        req.setAttribute("paymentMethod", provider);
         req.setAttribute("transactionCode", txNo);
         req.setAttribute("message", outcome.message());
         req.getRequestDispatcher("/payment_result.jsp").forward(req, resp);
