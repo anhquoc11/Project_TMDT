@@ -7,7 +7,7 @@
     <title>Dashboard &amp; Analytics | PCShop Admin</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/main.css?v=5">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/page.css?v=2">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/admin.css?v=8">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/admin.css?v=11">
     <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
     <style>
         .kpi-grid {

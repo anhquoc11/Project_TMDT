@@ -1,3 +1,8 @@
+:root {
+    --navy-dark: #0f172a;
+    --text-muted: #64748b;
+}
+
 * {
     box-sizing: border-box;
 }

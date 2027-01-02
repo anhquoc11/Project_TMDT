@@ -32,7 +32,7 @@
     <meta name="pcshop-tracking-endpoint" content="${pageContext.request.contextPath}/api/tracking">
     <script src="${pageContext.request.contextPath}/js/utm-capture.js?v=1" defer></script>
     <script src="${pageContext.request.contextPath}/js/site-tracking.js?v=1" defer></script>
-    <script src="${pageContext.request.contextPath}/js/remarketing.js?v=1" defer></script>
+    <script src="${pageContext.request.contextPath}/js/remarketing.js?v=2" defer></script>
     <style>
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;

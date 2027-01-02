@@ -26,6 +26,17 @@
     }
     if (link.origin !== window.location.origin) return;
 
+    const defaultUtm = {
+        utm_source: "pcshop",
+        utm_medium: "remarketing",
+        utm_campaign: "remarketing_" + segment
+    };
+    Object.keys(defaultUtm).forEach((name) => {
+        if (!link.searchParams.get(name)) {
+            link.searchParams.set(name, defaultUtm[name]);
+        }
+    });
+
     placement.querySelector("[data-remarketing-title]").textContent = title;
     placement.querySelector("[data-remarketing-message]").textContent = message;
     const action = placement.querySelector("[data-remarketing-link]");
