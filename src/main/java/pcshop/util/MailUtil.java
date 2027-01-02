@@ -6,13 +6,12 @@ import jakarta.mail.internet.*;
 
 public class MailUtil {
 
-    // Ưu tiên biến môi trường khi deploy production; fallback cấu hình demo cục bộ
-    private static final String FROM_EMAIL = getEnvOrDefault("PCSHOP_MAIL_FROM", "pcshop1.demo2026@gmail.com");
-    private static final String APP_PASSWORD = getEnvOrDefault("PCSHOP_MAIL_PASSWORD", "mmzx plsr ekgo dgww");
-
-    private static String getEnvOrDefault(String key, String fallback) {
-        String val = System.getenv(key);
-        return (val != null && !val.isBlank()) ? val.trim() : fallback;
+    private static String configuredValue(String key) throws MessagingException {
+        String value = System.getenv(key);
+        if (value == null || value.isBlank()) {
+            throw new MessagingException("Required mail configuration is missing: " + key);
+        }
+        return value.trim();
     }
 
     private static String escapeHtml(String value) {
@@ -30,6 +29,9 @@ public class MailUtil {
     public static void sendMail(String to, String from,
             String subject, String body, boolean bodyIsHTML)
             throws MessagingException {
+        String mailAccount = configuredValue("PCSHOP_MAIL_FROM");
+        String appPassword = configuredValue("PCSHOP_MAIL_PASSWORD");
+        String sender = from == null || from.isBlank() ? mailAccount : from.trim();
 
         // 1 - get a mail session
         Properties props = new Properties();
@@ -39,7 +41,6 @@ public class MailUtil {
         props.put("mail.smtps.auth", "true");
         props.put("mail.smtps.quitwait", "false");
         Session session = Session.getDefaultInstance(props);
-        session.setDebug(true);
 
         // 2 - create a message
         MimeMessage message = new MimeMessage(session);
@@ -51,16 +52,21 @@ public class MailUtil {
         }
 
         // 3 - address the message
-        Address fromAddress = new InternetAddress(from);
+        Address fromAddress = new InternetAddress(sender);
         Address toAddress = new InternetAddress(to);
         message.setFrom(fromAddress);
         message.setRecipient(Message.RecipientType.TO, toAddress);
 
         // 4 - send the message
         Transport transport = session.getTransport();
-        transport.connect(FROM_EMAIL, APP_PASSWORD);
-        transport.sendMessage(message, message.getAllRecipients());
-        transport.close();
+        try {
+            transport.connect(mailAccount, appPassword);
+            transport.sendMessage(message, message.getAllRecipients());
+        } finally {
+            if (transport.isConnected()) {
+                transport.close();
+            }
+        }
     }
 
     /**
@@ -68,7 +74,7 @@ public class MailUtil {
      */
     public static void sendMail(String to, String subject, String body, boolean bodyIsHTML)
             throws MessagingException {
-        sendMail(to, FROM_EMAIL, subject, body, bodyIsHTML);
+        sendMail(to, null, subject, body, bodyIsHTML);
     }
 
     /**
@@ -95,7 +101,7 @@ public class MailUtil {
                 + "</div>";
 
         try {
-            sendMail(toEmail, FROM_EMAIL, subject, body, true);
+            sendMail(toEmail, subject, body, true);
             System.out.println("Đã gửi email xác nhận đơn hàng #" + orderId + " tới: " + toEmail);
         } catch (MessagingException e) {
             System.err.println("Lỗi gửi email xác nhận đơn hàng #" + orderId + ": " + e.getMessage());
@@ -130,7 +136,7 @@ public class MailUtil {
                 + "</div>";
 
         try {
-            sendMail(toEmail, FROM_EMAIL, subject, body, true);
+            sendMail(toEmail, subject, body, true);
             System.out.println("Đã gửi mã đặt lại mật khẩu tới: " + toEmail);
             return true;
         } catch (MessagingException e) {

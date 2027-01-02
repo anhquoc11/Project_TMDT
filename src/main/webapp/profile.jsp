@@ -62,6 +62,7 @@
             <!-- TAB 1: THÔNG TIN CÁ NHÂN -->
             <div id="tab-info" class="tab-pane active">
                 <form action="${pageContext.request.contextPath}/profile" method="post" style="max-width: 560px;">
+                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                     <input type="hidden" name="action" value="update_info">
                     <div class="form-group">
                         <label for="pfName">Họ và tên</label>

@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chiến dịch &amp; UTM | PCShop Admin</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/admin.css?v=11">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/admin.css?v=12">
 </head>
 <body class="admin-body">
     <div class="admin-layout">
@@ -18,58 +18,83 @@
             <div class="admin-topbar">
                 <div>
                     <h1>Chiến dịch &amp; UTM</h1>
-                    <p>Tạo liên kết campaign nội bộ để gắn nguồn traffic và đo attribution khi backend tracking sẵn sàng.</p>
+                    <p>Lưu, chỉnh sửa và quản lý trạng thái campaign; sao chép link UTM để triển khai.</p>
                 </div>
             </div>
 
+            <c:if test="${not empty success}">
+                <div class="marketing-flash marketing-flash-success" role="status"><c:out value="${success}"/></div>
+            </c:if>
+            <c:if test="${not empty error}">
+                <div class="marketing-flash marketing-flash-error" role="alert"><c:out value="${error}"/></div>
+            </c:if>
+
             <section class="card-box marketing-intro">
-                <strong>Chỉ tạo link, chưa lưu chiến dịch.</strong>
-                <p>Trình tạo này không gửi email, không lưu dữ liệu khách hàng và không giả lập lượt click/conversion. Việc lưu campaign, audience và báo cáo cần API/backend.</p>
+                <strong>Campaign được lưu trong hệ thống.</strong>
+                <p>Trang này quản lý thông tin và trạng thái campaign, đồng thời tạo link UTM. Hệ thống không tự gửi email/quảng cáo; lượt truy cập và chuyển đổi được ghi nhận riêng qua tracking.</p>
             </section>
 
             <div class="marketing-grid">
                 <section class="card-box">
-                    <h2>Tạo liên kết UTM</h2>
-                    <form data-campaign-form data-context-path="${pageContext.request.contextPath}">
+                    <h2><c:choose><c:when test="${not empty campaignForm.id}">Chỉnh sửa campaign</c:when><c:otherwise>Tạo campaign</c:otherwise></c:choose></h2>
+                    <form action="${pageContext.request.contextPath}/admin/marketing" method="post"
+                          data-campaign-form data-context-path="${pageContext.request.contextPath}"
+                          data-edit-landing-path="<c:out value='${campaignForm.landingPath}'/>">
+                        <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                        <input type="hidden" name="action" value="saveCampaign">
+                        <input type="hidden" name="campaignId" value="<c:out value='${campaignForm.id}'/>">
                         <div class="form-grid">
                             <div class="form-group full">
                                 <label for="campaignLandingUrl">Trang đích trong PCShop</label>
-                                <input id="campaignLandingUrl" type="url" required
-                                       data-campaign-url>
+                                <input id="campaignLandingUrl" name="landingUrl" type="url" required
+                                       maxlength="1500" data-campaign-url
+                                       value="<c:out value='${submittedLandingUrl}'/>">
                             </div>
                             <div class="form-group">
                                 <label for="campaignSource">Source *</label>
                                 <input id="campaignSource" name="utm_source" required maxlength="120"
+                                       value="<c:out value='${campaignForm.utmSource}'/>"
                                        placeholder="facebook, email, affiliate">
                             </div>
                             <div class="form-group">
                                 <label for="campaignMedium">Medium *</label>
                                 <select id="campaignMedium" name="utm_medium" required>
                                     <option value="">Chọn kênh</option>
-                                    <option value="social">Mạng xã hội</option>
-                                    <option value="email">Email</option>
-                                    <option value="affiliate">Affiliate</option>
-                                    <option value="cpc">Quảng cáo trả phí</option>
-                                    <option value="referral">Giới thiệu</option>
+                                    <option value="social" ${campaignForm.utmMedium == 'social' ? 'selected' : ''}>Mạng xã hội</option>
+                                    <option value="email" ${campaignForm.utmMedium == 'email' ? 'selected' : ''}>Email</option>
+                                    <option value="affiliate" ${campaignForm.utmMedium == 'affiliate' ? 'selected' : ''}>Affiliate</option>
+                                    <option value="cpc" ${campaignForm.utmMedium == 'cpc' ? 'selected' : ''}>Quảng cáo trả phí</option>
+                                    <option value="referral" ${campaignForm.utmMedium == 'referral' ? 'selected' : ''}>Giới thiệu</option>
+                                    <option value="remarketing" ${campaignForm.utmMedium == 'remarketing' ? 'selected' : ''}>Remarketing</option>
+                                    <option value="share" ${campaignForm.utmMedium == 'share' ? 'selected' : ''}>Chia sẻ</option>
                                 </select>
                             </div>
                             <div class="form-group">
                                 <label for="campaignName">Campaign *</label>
                                 <input id="campaignName" name="utm_campaign" required maxlength="120"
+                                       value="<c:out value='${campaignForm.utmCampaign}'/>"
                                        placeholder="summer_pc_build">
                             </div>
                             <div class="form-group">
                                 <label for="campaignContent">Content</label>
                                 <input id="campaignContent" name="utm_content" maxlength="120"
+                                       value="<c:out value='${campaignForm.utmContent}'/>"
                                        placeholder="banner_top">
                             </div>
                             <div class="form-group full">
                                 <label for="campaignTerm">Term</label>
                                 <input id="campaignTerm" name="utm_term" maxlength="120"
+                                       value="<c:out value='${campaignForm.utmTerm}'/>"
                                        placeholder="Từ khóa tùy chọn">
                             </div>
                         </div>
-                        <button type="submit" class="btn">Tạo liên kết</button>
+                        <div class="campaign-form-actions">
+                            <button type="button" class="btn btn-outline" data-generate-campaign>Tạo trước link</button>
+                            <button type="submit" class="btn"><c:choose><c:when test="${not empty campaignForm.id}">Lưu thay đổi</c:when><c:otherwise>Lưu campaign</c:otherwise></c:choose></button>
+                            <c:if test="${not empty campaignForm.id}">
+                                <a class="btn btn-outline" href="${pageContext.request.contextPath}/admin/marketing">Hủy sửa</a>
+                            </c:if>
+                        </div>
                     </form>
                 </section>
 
@@ -88,6 +113,79 @@
                     </div>
                 </section>
             </div>
+
+            <section class="card-box marketing-campaign-list" data-campaign-list
+                     data-context-path="${pageContext.request.contextPath}">
+                <h2>Campaign đã lưu</h2>
+                <p class="marketing-preview-note">Tạm dừng sẽ ngăn sao chép link mới trong trang này; link đã phát hành vẫn hoạt động.</p>
+                <c:choose>
+                    <c:when test="${empty campaigns}">
+                        <p class="marketing-empty">Chưa có campaign nào. Tạo campaign đầu tiên ở biểu mẫu phía trên.</p>
+                    </c:when>
+                    <c:otherwise>
+                        <div class="marketing-table-wrap">
+                            <table class="admin-table marketing-campaign-table">
+                                <thead>
+                                <tr>
+                                    <th>Campaign</th>
+                                    <th>Source / Medium</th>
+                                    <th>Link UTM</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <c:forEach var="campaign" items="${campaigns}">
+                                    <tr data-saved-campaign
+                                        data-landing-path="<c:out value='${campaign.landingPath}'/>"
+                                        data-utm-source="<c:out value='${campaign.utmSource}'/>"
+                                        data-utm-medium="<c:out value='${campaign.utmMedium}'/>"
+                                        data-utm-campaign="<c:out value='${campaign.utmCampaign}'/>"
+                                        data-utm-content="<c:out value='${campaign.utmContent}'/>"
+                                        data-utm-term="<c:out value='${campaign.utmTerm}'/>"
+                                        data-active="${campaign.active}">
+                                        <td>
+                                            <strong><c:out value="${campaign.utmCampaign}"/></strong>
+                                            <c:if test="${not empty campaign.utmContent}">
+                                                <br><small>Content: <c:out value="${campaign.utmContent}"/></small>
+                                            </c:if>
+                                        </td>
+                                        <td>
+                                            <c:out value="${campaign.utmSource}"/>
+                                            <br><small><c:out value="${campaign.utmMedium}"/></small>
+                                        </td>
+                                        <td class="campaign-link-cell">
+                                            <input type="text" readonly data-saved-campaign-url aria-label="Link UTM campaign">
+                                            <button type="button" class="btn btn-outline btn-sm" data-copy-saved-campaign>Sao chép</button>
+                                            <span class="marketing-copy-status" data-saved-copy-status role="status"></span>
+                                        </td>
+                                        <td>
+                                            <span class="badge ${campaign.active ? 'badge-on' : 'badge-off'}">
+                                                <c:choose><c:when test="${campaign.active}">Đang chạy</c:when><c:otherwise>Tạm dừng</c:otherwise></c:choose>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="campaign-row-actions">
+                                                <a class="btn btn-outline btn-sm"
+                                                   href="${pageContext.request.contextPath}/admin/marketing?editCampaignId=${campaign.id}">Sửa</a>
+                                                <form action="${pageContext.request.contextPath}/admin/marketing" method="post">
+                                                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                                                    <input type="hidden" name="action" value="toggleCampaign">
+                                                    <input type="hidden" name="campaignId" value="<c:out value='${campaign.id}'/>">
+                                                    <button type="submit" class="btn btn-sm ${campaign.active ? 'btn-danger' : ''}">
+                                                        <c:choose><c:when test="${campaign.active}">Tạm dừng</c:when><c:otherwise>Kích hoạt</c:otherwise></c:choose>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </c:forEach>
+                                </tbody>
+                            </table>
+                        </div>
+                    </c:otherwise>
+                </c:choose>
+            </section>
 
             <section class="card-box marketing-preview-section">
                 <h2>Xem trước nội dung remarketing</h2>
@@ -127,6 +225,6 @@
             </section>
         </main>
     </div>
-    <script src="${pageContext.request.contextPath}/js/marketing-campaign.js?v=1" defer></script>
+    <script src="${pageContext.request.contextPath}/js/marketing-campaign.js?v=2" defer></script>
 </body>
 </html>

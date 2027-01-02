@@ -20,6 +20,7 @@
                 <p class="auth-subtitle">Nhập mã xác nhận đã gửi tới email và đặt mật khẩu mới.</p>
 
                 <form action="${pageContext.request.contextPath}/forgot-password" method="post">
+                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                     <input type="hidden" name="action" value="resetPassword">
 
                     <div class="form-group">
@@ -51,6 +52,7 @@
                 </form>
 
                 <form action="${pageContext.request.contextPath}/forgot-password" method="post" style="margin-top: 12px;">
+                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                     <input type="hidden" name="action" value="requestCode">
                     <input type="hidden" name="email" value="<c:out value='${requestScope.email}'/>">
                     <button type="submit" class="btn btn-outline btn-block">Gửi lại mã xác nhận</button>
@@ -61,6 +63,7 @@
                 <p class="auth-subtitle">Nhập email tài khoản để nhận mã xác nhận đặt lại mật khẩu.</p>
 
                 <form action="${pageContext.request.contextPath}/forgot-password" method="post">
+                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                     <input type="hidden" name="action" value="requestCode">
 
                     <div class="form-group">

@@ -28,6 +28,7 @@
             <section class="card-box" style="border: 2px solid #2563eb;">
                 <h2>Chỉnh sửa Voucher #${editVoucher.id} — <c:out value="${editVoucher.code}" /> (${editVoucher.voucherType})</h2>
                 <form action="${pageContext.request.contextPath}/admin/vouchers" method="POST">
+                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                     <input type="hidden" name="action" value="updateVoucher">
                     <input type="hidden" name="voucherId" value="${editVoucher.id}">
 
@@ -112,6 +113,7 @@
         <section class="card-box">
             <h2>Tạo Voucher mới</h2>
             <form action="${pageContext.request.contextPath}/admin/vouchers" method="POST">
+                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                 <input type="hidden" name="action" value="addVoucher">
 
                 <div class="form-grid">
@@ -254,6 +256,7 @@
                                         <a href="${pageContext.request.contextPath}/admin/vouchers?editVoucherId=${v.id}"
                                            class="btn btn-outline btn-sm">Sửa</a>
                                         <form action="${pageContext.request.contextPath}/admin/vouchers" method="POST" class="inline-form">
+                                            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                                             <input type="hidden" name="action" value="toggleVoucherActive">
                                             <input type="hidden" name="voucherId" value="${v.id}">
                                             <button type="submit" class="btn btn-outline btn-sm">
@@ -262,6 +265,7 @@
                                         </form>
                                         <form action="${pageContext.request.contextPath}/admin/vouchers" method="POST"
                                               class="inline-form" onsubmit="return confirm('Xóa voucher này?');">
+                                            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                                             <input type="hidden" name="action" value="deleteVoucher">
                                             <input type="hidden" name="voucherId" value="${v.id}">
                                             <button type="submit" class="btn btn-danger btn-sm">Xóa</button>

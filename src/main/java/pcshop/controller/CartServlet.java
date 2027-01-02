@@ -28,6 +28,7 @@ public class CartServlet extends HttpServlet {
         session.setAttribute("cart", cart);
         session.setAttribute("cartCount", cartService.getTotalItemCount(cart));
 
+        populateCartView(request, session, cart);
         request.getRequestDispatcher("/cart.jsp").forward(request, response);
     }
 
@@ -119,18 +120,28 @@ public class CartServlet extends HttpServlet {
         session.setAttribute("cart", cart);
         session.setAttribute("cartCount", cartService.getTotalItemCount(cart));
 
-        Voucher currentVoucher = (Voucher) session.getAttribute("appliedVoucher");
-        if (currentVoucher != null) {
-            try {
-                double discount = voucherService.calculateDiscount(currentVoucher, cart.getTotalAmount(), DEFAULT_SHIPPING_FEE);
-                session.setAttribute("discountAmount", discount);
-            } catch (Exception ignored) {
-                session.removeAttribute("appliedVoucher");
-                session.removeAttribute("discountAmount");
-            }
+        populateCartView(request, session, cart);
+        request.getRequestDispatcher("/cart.jsp").forward(request, response);
+    }
+
+    private void populateCartView(HttpServletRequest request, HttpSession session, Cart cart) {
+        double subtotal = cart.getTotalAmount();
+        double discount = 0.0;
+        Voucher appliedVoucher = (Voucher) session.getAttribute("appliedVoucher");
+        if (appliedVoucher != null) {
+            discount = voucherService.calculateDiscount(appliedVoucher, subtotal, DEFAULT_SHIPPING_FEE);
+            session.setAttribute("discountAmount", discount);
+        } else {
+            session.removeAttribute("discountAmount");
         }
 
-        request.getRequestDispatcher("/cart.jsp").forward(request, response);
+        double shippingFee = cart.getItems().isEmpty() ? 0.0 : DEFAULT_SHIPPING_FEE;
+        request.setAttribute("cartItems", cart.getItems());
+        request.setAttribute("cartTotal", subtotal);
+        request.setAttribute("discount", discount);
+        request.setAttribute("discountAmount", discount);
+        request.setAttribute("shippingFee", shippingFee);
+        request.setAttribute("finalTotal", Math.max(0.0, subtotal - discount + shippingFee));
     }
 
     private int parseInt(String value, int defaultVal) {

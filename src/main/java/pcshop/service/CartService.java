@@ -25,6 +25,8 @@ public class CartService {
             }
             Product product = variant.getProduct();
             product.getName();
+            product.getVariants().size();
+            product.getDisplayImageUrl();
             LineItem item = new LineItem(product, variant.getId(), variant.getPrice(), quantity);
             cart.addItem(item);
             return true;
@@ -44,6 +46,7 @@ public class CartService {
                 return false;
             }
             product.getVariants().size();
+            product.getDisplayImageUrl();
             ProductVariant activeVariant = product.getFirstActiveVariant();
             if (activeVariant != null) {
                 if (!activeVariant.isInStock()) {

@@ -26,17 +26,14 @@ public class RemarketingFilter implements Filter {
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
         if (request instanceof HttpServletRequest req && "GET".equalsIgnoreCase(req.getMethod()) && shouldInject(req)) {
-            try {
-                RemarketingSegmentService.RemarketingOffer offer = remarketingService.resolveOfferForRequest(req, false);
-                if (offer != null) {
-                    req.setAttribute("remarketingSegment", offer.segment());
-                    req.setAttribute("remarketingTitle", offer.title());
-                    req.setAttribute("remarketingMessage", offer.message());
-                    req.setAttribute("remarketingCta", offer.cta());
-                    req.setAttribute("remarketingUrl", offer.url());
-                }
-            } catch (Exception ignored) {
-                // Không bao giờ làm gián đoạn render trang chính nếu dịch vụ remarketing gặp lỗi
+            RemarketingSegmentService.RemarketingOffer offer =
+                    remarketingService.resolveOfferForRequest(req, false);
+            if (offer != null) {
+                req.setAttribute("remarketingSegment", offer.segment());
+                req.setAttribute("remarketingTitle", offer.title());
+                req.setAttribute("remarketingMessage", offer.message());
+                req.setAttribute("remarketingCta", offer.cta());
+                req.setAttribute("remarketingUrl", offer.url());
             }
         }
         chain.doFilter(request, response);
@@ -46,6 +43,7 @@ public class RemarketingFilter implements Filter {
         String path = req.getServletPath();
         if (path == null || path.isEmpty()) return false;
         String lower = path.toLowerCase();
+        if ("/".equals(lower) || "/index.jsp".equals(lower)) return false;
         for (String prefix : SKIP_PREFIXES) {
             if (lower.startsWith(prefix)) return false;
         }

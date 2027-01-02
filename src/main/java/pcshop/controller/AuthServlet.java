@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import pcshop.business.user.Admin;
 import pcshop.business.user.User;
+import pcshop.filter.CsrfProtectionFilter;
 import pcshop.service.AuditLogService;
 import pcshop.service.AuthService;
 import pcshop.util.CookieUtil;
@@ -29,7 +30,7 @@ public class AuthServlet extends HttpServlet {
 
         String path = req.getServletPath();
         switch (path) {
-            case "/logout" -> handleLogout(req, resp);
+            case "/logout" -> resp.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
             case "/register" -> showRegister(req, resp);
             case "/forgot-password" -> req.getRequestDispatcher("/forgot_password.jsp").forward(req, resp);
             default -> showLogin(req, resp);
@@ -138,6 +139,7 @@ public class AuthServlet extends HttpServlet {
             // Giữ lại giỏ hàng trong session hiện tại nhưng đổi session ID để an toàn
             HttpSession session = req.getSession(true);
             req.changeSessionId();
+            CsrfProtectionFilter.rotateToken(session);
             session.setAttribute("user", user);
 
             auditLogService.log(

@@ -104,3 +104,15 @@ SELECT event_id, COUNT(*) AS dup_count
 FROM tracking_events
 GROUP BY event_id
 HAVING COUNT(*) > 1;
+
+-- 8. Quy mô dữ liệu để ghi vào báo cáo nghiệm thu
+SELECT
+    (SELECT COUNT(*) FROM products) AS product_count,
+    (SELECT COUNT(*) FROM product_variants WHERE is_active = TRUE) AS active_variant_count,
+    (SELECT COUNT(*) FROM orders WHERE note = '[DEMO_SEED]') AS demo_order_count,
+    (SELECT MIN(created_at) FROM orders WHERE note = '[DEMO_SEED]') AS first_demo_order_at,
+    (SELECT MAX(created_at) FROM orders WHERE note = '[DEMO_SEED]') AS last_demo_order_at,
+    (SELECT COUNT(*) FROM tracking_events WHERE event_id LIKE 'demo_%') AS demo_event_count,
+    (SELECT COUNT(DISTINCT session_id) FROM tracking_events WHERE event_id LIKE 'demo_%') AS demo_session_count,
+    (SELECT MIN(occurred_at) FROM tracking_events WHERE event_id LIKE 'demo_%') AS first_demo_event_at,
+    (SELECT MAX(occurred_at) FROM tracking_events WHERE event_id LIKE 'demo_%') AS last_demo_event_at;

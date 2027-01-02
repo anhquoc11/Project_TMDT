@@ -40,7 +40,7 @@
                                     <tr>
                                         <td>
                                             <div style="display: flex; align-items: center; gap: 14px;">
-                                                <img src="${item.product.imageUrl}" alt="${item.product.name}" style="width: 64px; height: 64px; object-fit: contain; border: 1px solid var(--border); border-radius: 10px; padding: 4px; background: #fff;">
+                                                <img src="${item.product.displayImageUrl}" alt="${item.product.name}" style="width: 64px; height: 64px; object-fit: contain; border: 1px solid var(--border); border-radius: 10px; padding: 4px; background: #fff;">
                                                 <div>
                                                     <a href="${pageContext.request.contextPath}/product?id=${item.product.id}" style="font-weight: 700; color: var(--navy-dark); text-decoration: none; display: block; margin-bottom: 4px;">
                                                         ${item.product.name}
@@ -54,8 +54,16 @@
                                         </td>
                                         <td style="text-align: center;">
                                             <form action="${pageContext.request.contextPath}/cart" method="post" style="display: inline-flex; align-items: center; gap: 4px;">
+                                                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                                                 <input type="hidden" name="action" value="update">
-                                                <input type="hidden" name="productId" value="${item.product.id}">
+                                                <c:choose>
+                                                    <c:when test="${item.productVariantId > 0}">
+                                                        <input type="hidden" name="variantId" value="${item.productVariantId}">
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <input type="hidden" name="productId" value="${item.product.id}">
+                                                    </c:otherwise>
+                                                </c:choose>
                                                 <input type="number" name="quantity" value="${item.quantity}" min="1" class="form-control" style="width: 68px; text-align: center; padding: 6px 8px;" onchange="this.form.submit()">
                                             </form>
                                         </td>
@@ -64,8 +72,16 @@
                                         </td>
                                         <td style="text-align: right;">
                                             <form action="${pageContext.request.contextPath}/cart" method="post">
+                                                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                                                 <input type="hidden" name="action" value="remove">
-                                                <input type="hidden" name="productId" value="${item.product.id}">
+                                                <c:choose>
+                                                    <c:when test="${item.productVariantId > 0}">
+                                                        <input type="hidden" name="variantId" value="${item.productVariantId}">
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <input type="hidden" name="productId" value="${item.product.id}">
+                                                    </c:otherwise>
+                                                </c:choose>
                                                 <button type="submit" style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 1.1rem;" title="Xóa">✕</button>
                                             </form>
                                         </td>
@@ -81,7 +97,8 @@
                             <h3 style="font-size: 1.1rem; font-weight: 800; color: var(--navy-dark); margin-bottom: 16px;">Tóm tắt giỏ hàng</h3>
 
                             <form action="${pageContext.request.contextPath}/cart" method="post" style="display: flex; gap: 8px; margin-bottom: 18px;">
-                                <input type="hidden" name="action" value="apply_voucher">
+                                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                                <input type="hidden" name="action" value="applyVoucher">
                                 <input type="text" name="voucherCode" class="form-control" placeholder="Nhập mã giảm giá..." value="${param.voucherCode}" style="padding: 9px 12px; font-size: 0.9rem;">
                                 <button type="submit" class="btn-secondary-hero" style="padding: 9px 14px; font-size: 0.85rem; white-space: nowrap; cursor: pointer;">Áp dụng</button>
                             </form>

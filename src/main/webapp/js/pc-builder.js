@@ -259,9 +259,13 @@
         checkAbort = new AbortController();
         try {
             const body = new URLSearchParams({ productIds: idCsv });
+            const csrfMeta = document.querySelector('meta[name="pcshop-csrf-token"]');
             const res = await fetch(ctxPath + "/api/pc-builder/check", {
                 method: "POST",
-                headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                    "X-CSRF-Token": csrfMeta ? csrfMeta.content.trim() : ""
+                },
                 body: body.toString(),
                 signal: checkAbort.signal
             });
@@ -295,9 +299,13 @@
             if (quoteStatus) quoteStatus.textContent = "Đang tạo báo giá ký số HMAC-SHA256...";
             try {
                 const body = new URLSearchParams({ productIds: entries.map((e) => e.id).join(",") });
+                const csrfMeta = document.querySelector('meta[name="pcshop-csrf-token"]');
                 const res = await fetch(ctxPath + "/quote/create", {
                     method: "POST",
-                    headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                        "X-CSRF-Token": csrfMeta ? csrfMeta.content.trim() : ""
+                    },
                     body: body.toString()
                 });
                 const data = await res.json();

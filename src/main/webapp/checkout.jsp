@@ -44,6 +44,7 @@
 
         <form action="${pageContext.request.contextPath}/checkout" method="post"
               data-track-event="begin_checkout" data-utm-attach>
+            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
             <c:if test="${not empty error}">
                 <div class="alert alert-error" role="alert"><c:out value="${error}" /></div>
             </c:if>

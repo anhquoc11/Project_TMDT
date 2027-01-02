@@ -6,6 +6,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><c:out value="${empty pageTitle ? 'PCShop - Linh kiện máy tính & Build PC' : pageTitle}"/></title>
+    <meta name="pcshop-csrf-token" content="<c:out value='${csrfToken}'/>">
+    <c:set var="defaultOgImage" value="${pageContext.request.scheme}://${pageContext.request.serverName}:${pageContext.request.serverPort}${pageContext.request.contextPath}/picture/hero-pc.png"/>
+    <c:set var="ogTitle" value="${pageTitle}"/>
+    <c:if test="${empty ogTitle}">
+        <c:set var="ogTitle" value="PCShop - Linh kiện máy tính &amp; Build PC"/>
+    </c:if>
+    <c:set var="ogDescription" value="${pageDescription}"/>
+    <c:if test="${empty ogDescription}">
+        <c:set var="ogDescription" value="Mua linh kiện PC và xây dựng cấu hình máy tính phù hợp tại PCShop."/>
+    </c:if>
+    <meta property="og:site_name" content="PCShop">
+    <meta property="og:title" content="<c:out value='${ogTitle}'/>">
+    <meta property="og:description" content="<c:out value='${ogDescription}'/>">
+    <meta property="og:type" content="${not empty productJsonLd ? 'product' : 'website'}">
+    <meta property="og:url" content="<c:out value='${empty canonicalUrl ? pageContext.request.requestURL : canonicalUrl}'/>">
+    <meta property="og:image" content="<c:out value='${empty ogImageUrl ? defaultOgImage : ogImageUrl}'/>">
     <c:if test="${not empty pageDescription}">
         <meta name="description" content="<c:out value='${pageDescription}'/>">
     </c:if>
@@ -31,7 +47,7 @@
     </c:if>
     <meta name="pcshop-tracking-endpoint" content="${pageContext.request.contextPath}/api/tracking">
     <script src="${pageContext.request.contextPath}/js/utm-capture.js?v=1" defer></script>
-    <script src="${pageContext.request.contextPath}/js/site-tracking.js?v=2" defer></script>
+    <script src="${pageContext.request.contextPath}/js/site-tracking.js?v=3" defer></script>
     <script src="${pageContext.request.contextPath}/js/remarketing.js?v=2" defer></script>
     <style>
         body {
@@ -188,6 +204,8 @@
             text-decoration: none;
             white-space: nowrap;
             transition: background 0.2s, border-color 0.2s;
+            font-family: inherit;
+            cursor: pointer;
         }
         .nav-btn-outline {
             color: #e2e8f0;
@@ -255,7 +273,10 @@
                     <a href="${pageContext.request.contextPath}/profile" class="nav-btn nav-btn-outline">
                         <c:out value="${sessionScope.user.fullName}"/>
                     </a>
-                    <a href="${pageContext.request.contextPath}/logout" class="nav-btn nav-btn-danger">Đăng xuất</a>
+                    <form action="${pageContext.request.contextPath}/logout" method="post" style="margin: 0;">
+                        <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                        <button type="submit" class="nav-btn nav-btn-danger">Đăng xuất</button>
+                    </form>
                 </c:when>
                 <c:otherwise>
                     <a href="${pageContext.request.contextPath}/login" class="nav-btn nav-btn-outline">Đăng nhập</a>
@@ -265,14 +286,6 @@
         </div>
     </div>
 </header>
-
-<aside class="remarketing-banner" data-remarketing-placement hidden aria-label="Ưu đãi phù hợp">
-    <div>
-        <strong data-remarketing-title></strong>
-        <p data-remarketing-message></p>
-    </div>
-    <a class="remarketing-cta" data-remarketing-link></a>
-</aside>
 
 <main>
     <div class="container">

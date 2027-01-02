@@ -60,6 +60,7 @@
                                     </td>
                                     <td>
                                         <form action="${pageContext.request.contextPath}/admin/users" method="POST" class="inline-form">
+                                            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                                             <input type="hidden" name="action" value="toggleUserActive">
                                             <input type="hidden" name="userId" value="${u.id}">
                                             <button type="submit" class="btn btn-outline btn-sm">

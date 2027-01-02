@@ -245,6 +245,7 @@
                                                    href="${pageContext.request.contextPath}/admin/inventory?tab=history&amp;variantId=${v.id}"
                                                    title="Xem lịch sử biến động SKU này">Lịch sử</a>
                                                 <form action="${pageContext.request.contextPath}/admin/inventory" method="POST" class="inline-form">
+                                                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                                                     <input type="hidden" name="action" value="toggleVariantActive">
                                                     <input type="hidden" name="variantId" value="${v.id}">
                                                     <button type="submit" class="btn-inv btn-inv-neutral">
@@ -374,6 +375,7 @@
             <button type="button" class="inv-modal-close" id="btnCloseStockModal" aria-label="Đóng">&times;</button>
         </div>
         <form action="${pageContext.request.contextPath}/admin/inventory" method="POST" id="stockMovementForm">
+            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
             <input type="hidden" name="action" value="stockMovement">
             <input type="hidden" name="tab" value="${activeTab}">
 

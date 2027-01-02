@@ -281,6 +281,7 @@
                                             <form action="${pageContext.request.contextPath}/cart" method="POST"
                                                   data-track-event="add_to_cart" data-product-id="${product.id}"
                                                   data-product-price="${v.price}" style="margin: 0;">
+                                                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                                                 <input type="hidden" name="action" value="add">
                                                 <input type="hidden" name="variantId" value="${v.id}">
                                                 <button type="submit" class="pd-btn pd-btn-primary">
@@ -352,6 +353,7 @@
         <c:choose>
             <c:when test="${not empty sessionScope.user}">
                 <form action="${pageContext.request.contextPath}/product" method="POST" class="pd-review-form">
+                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                     <input type="hidden" name="productId" value="${product.id}">
 
                     <label for="rating">Chấm điểm:</label>
@@ -393,6 +395,7 @@
                             <c:if test="${not empty sessionScope.user and sessionScope.user.id == r.customerId}">
                                 <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
                                     <form action="${pageContext.request.contextPath}/product" method="POST" style="display: inline-flex; gap: 6px; align-items: center;">
+                                        <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                                         <input type="hidden" name="action" value="updateReview">
                                         <input type="hidden" name="productId" value="${product.id}">
                                         <input type="hidden" name="reviewId" value="${r.id}">
@@ -405,6 +408,7 @@
                                         <button type="submit" class="pd-btn pd-btn-outline">Sửa</button>
                                     </form>
                                     <form action="${pageContext.request.contextPath}/product" method="POST" style="display: inline;" onsubmit="return confirm('Xóa đánh giá này?');">
+                                        <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                                         <input type="hidden" name="action" value="deleteReview">
                                         <input type="hidden" name="productId" value="${product.id}">
                                         <input type="hidden" name="reviewId" value="${r.id}">

@@ -31,6 +31,7 @@
             <section class="card-box" style="border: 2px solid #2563eb;">
                 <h2>Chỉnh sửa sản phẩm #${editProduct.id} — <c:out value="${editProduct.name}" /></h2>
                 <form action="${pageContext.request.contextPath}/admin/products" method="POST">
+                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                     <input type="hidden" name="action" value="updateProduct">
                     <input type="hidden" name="productId" value="${editProduct.id}">
 
@@ -112,6 +113,7 @@
             <section class="card-box" style="border: 2px solid #2563eb;">
                 <h2>Chỉnh sửa biến thể #${editVariant.id} — <c:out value="${editVariant.product.name}" /></h2>
                 <form action="${pageContext.request.contextPath}/admin/products" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                     <input type="hidden" name="action" value="updateVariant">
                     <input type="hidden" name="variantId" value="${editVariant.id}">
 
@@ -172,6 +174,7 @@
         <section class="card-box">
             <h2>Thêm sản phẩm mới (kèm biến thể &amp; upload ảnh vào /picture)</h2>
             <form action="${pageContext.request.contextPath}/admin/products" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                 <input type="hidden" name="action" value="addProduct">
 
                 <div class="form-grid">
@@ -286,6 +289,7 @@
         <section class="card-box">
             <h2>Thêm biến thể cho sản phẩm có sẵn</h2>
             <form action="${pageContext.request.contextPath}/admin/products" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                 <input type="hidden" name="action" value="addVariant">
                 <div class="form-grid">
                     <div class="form-group">
@@ -508,6 +512,7 @@
                                                            class="btn btn-outline btn-sm">Sửa</a>
                                                         <form action="${pageContext.request.contextPath}/admin/products" method="POST"
                                                               class="inline-form" onsubmit="return confirm('Xóa biến thể này?');">
+                                                            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                                                             <input type="hidden" name="action" value="deleteVariant">
                                                             <input type="hidden" name="variantId" value="${v.id}">
                                                             <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
@@ -525,6 +530,7 @@
                                                class="btn btn-outline btn-sm">Sửa SP</a>
                                             <form action="${pageContext.request.contextPath}/admin/products" method="POST"
                                                   class="inline-form" onsubmit="return confirm('Xóa sản phẩm này?');">
+                                                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                                                 <input type="hidden" name="action" value="deleteProduct">
                                                 <input type="hidden" name="id" value="${p.id}">
                                                 <button type="submit" class="btn btn-danger btn-sm">Xóa</button>

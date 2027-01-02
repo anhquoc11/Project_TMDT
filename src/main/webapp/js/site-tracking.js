@@ -75,10 +75,15 @@
 
         const endpoint = getEndpoint();
         if (endpoint) {
+            const csrfMeta = document.querySelector('meta[name="pcshop-csrf-token"]');
+            const headers = { "Content-Type": "application/json" };
+            if (csrfMeta && csrfMeta.content.trim()) {
+                headers["X-CSRF-Token"] = csrfMeta.content.trim();
+            }
             fetch(endpoint, {
                 method: "POST",
                 credentials: "same-origin",
-                headers: { "Content-Type": "application/json" },
+                headers: headers,
                 body: JSON.stringify(event),
                 keepalive: true
             }).catch((error) => {

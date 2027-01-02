@@ -49,6 +49,7 @@
                 </p>
 
                 <form action="${pageContext.request.contextPath}/pc-builder" method="post" class="builder-spec-form">
+                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                     <h3>Thông số nền để kiểm tra</h3>
                     <p>Backend dùng các thông số này để lọc và cảnh báo socket, RAM, form factor và công suất.</p>
                     <input type="hidden" name="build" data-build-selection
@@ -159,6 +160,7 @@
 
                     <div class="builder-cart-state">
                         <form action="${pageContext.request.contextPath}/cart" method="POST" data-add-build-form style="width:100%;">
+                            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                             <input type="hidden" name="action" value="addBuildToCart">
                             <input type="hidden" name="productIds" value="" data-build-product-ids>
                             <button type="submit" class="btn-primary-hero" style="width:100%; border:none; cursor:pointer;" data-add-build-btn disabled>
@@ -210,6 +212,6 @@
     </main>
 
     <jsp:include page="/includes/footer.jsp" />
-    <script src="${pageContext.request.contextPath}/js/pc-builder.js?v=1" defer></script>
+    <script src="${pageContext.request.contextPath}/js/pc-builder.js?v=2" defer></script>
 </body>
 </html>

@@ -58,6 +58,7 @@
                                     <td><span class="badge">${o.status}</span></td>
                                     <td>
                                         <form action="${pageContext.request.contextPath}/admin/orders" method="POST" class="inline-form">
+                                            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                                             <input type="hidden" name="action" value="updateOrderStatus">
                                             <input type="hidden" name="orderId" value="${o.id}">
                                             <select name="status">

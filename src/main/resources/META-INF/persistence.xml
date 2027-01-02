@@ -10,6 +10,8 @@
 
         <non-jta-data-source>java:comp/env/jdbc/pcshop</non-jta-data-source>
 
+        <class>pcshop.business.marketing.MarketingCampaign</class>
+
         <properties>
             <!-- Hibernate -->
             <property name="hibernate.dialect"

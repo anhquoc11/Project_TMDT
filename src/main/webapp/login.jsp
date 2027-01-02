@@ -33,6 +33,7 @@
             </c:if>
 
             <form action="${pageContext.request.contextPath}/login" method="post">
+                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                 <input type="hidden" name="action" value="login">
                 <div class="form-group">
                     <label for="email">Email</label>

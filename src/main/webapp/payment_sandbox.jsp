@@ -50,6 +50,7 @@
             </div>
 
             <form action="${pageContext.request.contextPath}/payment/sandbox" method="POST" style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                 <input type="hidden" name="orderId" value="${order.id}">
                 <input type="hidden" name="sig" value="<c:out value='${sig}'/>">
                 <button type="submit" name="result" value="success" class="btn-primary-hero" style="border:none; cursor:pointer; flex:1 1 200px;">

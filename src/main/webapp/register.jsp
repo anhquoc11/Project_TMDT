@@ -27,6 +27,7 @@
             </c:if>
 
             <form action="${pageContext.request.contextPath}/auth" method="post">
+                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                 <input type="hidden" name="action" value="register">
                 <div class="form-group">
                     <label for="fullName">Họ và tên *</label>

@@ -26,6 +26,7 @@
         <section class="card-box">
             <h2>${not empty editCategory ? 'Cập nhật danh mục' : 'Thêm danh mục mới'}</h2>
             <form action="${pageContext.request.contextPath}/admin/categories" method="POST">
+                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                 <input type="hidden" name="action" value="saveCategory">
                 <c:if test="${not empty editCategory}">
                     <input type="hidden" name="id" value="${editCategory.id}">
@@ -76,6 +77,7 @@
                                            class="btn btn-outline btn-sm">Sửa</a>
                                         <form action="${pageContext.request.contextPath}/admin/categories" method="POST"
                                               class="inline-form" onsubmit="return confirm('Xóa danh mục này?');">
+                                            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                                             <input type="hidden" name="action" value="deleteCategory">
                                             <input type="hidden" name="id" value="${cat.id}">
                                             <button type="submit" class="btn btn-danger btn-sm">Xóa</button>

@@ -54,6 +54,7 @@ public class ProductDetailServlet extends HttpServlet {
         req.setAttribute("reviewCount", reviewCount);
         req.setAttribute("canonicalUrl", productUrl);
         req.setAttribute("pageDescription", product.getDescription());
+        req.setAttribute("ogImageUrl", imageUrl == null ? null : baseUrl + "/picture/" + imageUrl);
         req.setAttribute("productJsonLd", ProductSchemaMarkup.create(
                 product,
                 reviews,

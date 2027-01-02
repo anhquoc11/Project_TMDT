@@ -1084,6 +1084,66 @@ a.inv-kpi-card:hover {
     line-height: 1.6;
 }
 
+.marketing-flash {
+    margin-bottom: 16px;
+    padding: 11px 14px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+}
+
+.marketing-flash-success {
+    border-color: #86efac;
+    color: #166534;
+    background: #f0fdf4;
+}
+
+.marketing-flash-error {
+    border-color: #fca5a5;
+    color: #991b1b;
+    background: #fef2f2;
+}
+
+.campaign-form-actions,
+.campaign-row-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.campaign-form-actions form,
+.campaign-row-actions form {
+    margin: 0;
+}
+
+.marketing-campaign-list {
+    margin-top: 18px;
+}
+
+.marketing-table-wrap {
+    overflow-x: auto;
+}
+
+.marketing-campaign-table {
+    min-width: 900px;
+}
+
+.campaign-link-cell {
+    min-width: 300px;
+}
+
+.campaign-link-cell input {
+    width: 100%;
+    margin-bottom: 6px;
+    padding: 7px;
+    box-sizing: border-box;
+}
+
+.campaign-link-cell button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
 .marketing-preview-section {
     margin-top: 18px;
 }

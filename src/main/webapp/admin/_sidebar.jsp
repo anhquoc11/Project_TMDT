@@ -28,7 +28,7 @@
         <div class="nav-section-label">Khách hàng &amp; Marketing</div>
         <a href="${pageContext.request.contextPath}/admin/users" class="${param.active == 'users' ? 'nav-item active' : 'nav-item'}">👥 Người dùng</a>
         <a href="${pageContext.request.contextPath}/admin/vouchers" class="${param.active == 'vouchers' ? 'nav-item active' : 'nav-item'}">🎟️ Voucher</a>
-        <a href="${pageContext.request.contextPath}/admin/marketing.jsp" class="${param.active == 'marketing' ? 'nav-item active' : 'nav-item'}">📣 Chiến dịch &amp; UTM</a>
+        <a href="${pageContext.request.contextPath}/admin/marketing" class="${param.active == 'marketing' ? 'nav-item active' : 'nav-item'}">📣 Chiến dịch &amp; UTM</a>
 
         <div class="nav-section-label">Hệ thống</div>
         <a href="${pageContext.request.contextPath}/admin/audit-logs" class="${param.active == 'audit' ? 'nav-item active' : 'nav-item'}">🛡️ Nhật ký bảo mật</a>
