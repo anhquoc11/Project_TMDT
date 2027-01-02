@@ -95,6 +95,7 @@ public class OrderService {
             List<PendingStockMovement> stockMovements = new ArrayList<>();
             for (LineItem cartItem : cart.getItems()) {
                 int variantId = cartItem.getProductVariantId();
+                ProductVariant matchedVariant = null;
                 if (variantId > 0) {
                     ProductVariant variant = em.find(ProductVariant.class, variantId, LockModeType.PESSIMISTIC_WRITE);
                     if (variant == null || !variant.isActive()) {
@@ -109,10 +110,30 @@ public class OrderService {
                     variant.setStockQuantity(after);
                     em.merge(variant);
                     stockMovements.add(new PendingStockMovement(variant, before, after));
+                    matchedVariant = variant;
                 }
                 LineItem orderItem = new LineItem();
                 orderItem.setProductVariantId(variantId);
                 orderItem.setQuantity(cartItem.getQuantity());
+                if (matchedVariant != null) {
+                    orderItem.setUnitPrice(matchedVariant.getPrice());
+                    orderItem.setCostPrice(matchedVariant.getCostPrice());
+                    if (matchedVariant.getProduct() != null) {
+                        orderItem.setProductName(matchedVariant.getProduct().getName());
+                        if (matchedVariant.getProduct().getCategory() != null) {
+                            orderItem.setCategoryName(matchedVariant.getProduct().getCategory().getName());
+                        }
+                    }
+                } else {
+                    orderItem.setUnitPrice(cartItem.getUnitPrice());
+                    orderItem.setCostPrice(0.0);
+                    if (cartItem.getProduct() != null) {
+                        orderItem.setProductName(cartItem.getProduct().getName());
+                        if (cartItem.getProduct().getCategory() != null) {
+                            orderItem.setCategoryName(cartItem.getProduct().getCategory().getName());
+                        }
+                    }
+                }
                 orderItem.setOrder(order);
                 order.getOrderItems().add(orderItem);
             }

@@ -344,6 +344,7 @@ public class AdminServlet extends HttpServlet {
         ProductVariant variant = new ProductVariant();
         variant.setSku(sku.trim());
         variant.setPrice(Math.max(0, parseDouble(req.getParameter("price"), 0)));
+        variant.setCostPrice(Math.max(0, parseDouble(req.getParameter("costPrice"), 0)));
         variant.setStockQuantity(Math.max(0, parseInt(req.getParameter("stockQuantity"), 0)));
         variant.setWarrantyMonths(Math.max(0, parseInt(req.getParameter("warrantyMonths"), 12)));
         variant.setAttributes(req.getParameter("attributes"));
@@ -402,6 +403,7 @@ public class AdminServlet extends HttpServlet {
             ProductVariant variant = new ProductVariant();
             variant.setSku(sku.trim());
             variant.setPrice(Math.max(0, parseDouble(req.getParameter("price"), 0)));
+            variant.setCostPrice(Math.max(0, parseDouble(req.getParameter("costPrice"), 0)));
             variant.setStockQuantity(Math.max(0, parseInt(req.getParameter("stockQuantity"), 0)));
             variant.setWarrantyMonths(Math.max(0, parseInt(req.getParameter("warrantyMonths"), 12)));
             variant.setAttributes(req.getParameter("attributes"));
@@ -427,6 +429,7 @@ public class AdminServlet extends HttpServlet {
         if (variant != null) {
             variant.setSku(sku.trim());
             variant.setPrice(Math.max(0, parseDouble(req.getParameter("price"), variant.getPrice())));
+            variant.setCostPrice(Math.max(0, parseDouble(req.getParameter("costPrice"), variant.getCostPrice())));
             variant.setStockQuantity(Math.max(0, parseInt(req.getParameter("stockQuantity"), variant.getStockQuantity())));
             variant.setWarrantyMonths(Math.max(0, parseInt(req.getParameter("warrantyMonths"), variant.getWarrantyMonths())));
             variant.setAttributes(req.getParameter("attributes"));

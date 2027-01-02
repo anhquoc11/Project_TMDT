@@ -14,6 +14,7 @@
     <nav class="sidebar-nav">
         <div class="nav-section-label">Tổng quan</div>
         <a href="${pageContext.request.contextPath}/admin/dashboard" class="${param.active == 'dashboard' ? 'nav-item active' : 'nav-item'}">📊 Dashboard &amp; Analytics</a>
+        <a href="${pageContext.request.contextPath}/admin/analytics" class="${param.active == 'analytics' ? 'nav-item active' : 'nav-item'}">📈 Phân tích chuyên sâu</a>
 
         <div class="nav-section-label">Bán hàng &amp; Kho</div>
         <a href="${pageContext.request.contextPath}/admin/products" class="${param.active == 'products' ? 'nav-item active' : 'nav-item'}">🖥️ Sản phẩm</a>

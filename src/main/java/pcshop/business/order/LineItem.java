@@ -23,8 +23,17 @@ public class LineItem {
     @Transient
     private Product product;
 
-    @Transient
-    private double unitPrice;
+    @Column(name = "unit_price")
+    private Double unitPrice;
+
+    @Column(name = "cost_price")
+    private Double costPrice;
+
+    @Column(name = "product_name", length = 200)
+    private String productName;
+
+    @Column(name = "category_name", length = 100)
+    private String categoryName;
 
     public LineItem() {
     }
@@ -50,7 +59,7 @@ public class LineItem {
     }
 
     public double getSubtotal() {
-        double price = unitPrice > 0 ? unitPrice : (product != null ? product.getPrice() : 0.0);
+        double price = getUnitPrice() > 0 ? getUnitPrice() : (product != null ? product.getPrice() : 0.0);
         return price * quantity;
     }
 
@@ -95,10 +104,34 @@ public class LineItem {
     }
 
     public double getUnitPrice() {
-        return unitPrice;
+        return unitPrice != null ? unitPrice : 0.0;
     }
 
     public void setUnitPrice(double unitPrice) {
         this.unitPrice = unitPrice;
+    }
+
+    public double getCostPrice() {
+        return costPrice != null ? costPrice : 0.0;
+    }
+
+    public void setCostPrice(Double costPrice) {
+        this.costPrice = costPrice;
+    }
+
+    public String getProductName() {
+        return productName;
+    }
+
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
+
+    public String getCategoryName() {
+        return categoryName;
+    }
+
+    public void setCategoryName(String categoryName) {
+        this.categoryName = categoryName;
     }
 }

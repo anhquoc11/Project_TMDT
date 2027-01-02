@@ -121,8 +121,12 @@
                             <input type="text" id="eSku" name="sku" required value="<c:out value='${editVariant.sku}'/>">
                         </div>
                         <div class="form-group">
-                            <label for="ePrice">Giá (VNĐ)</label>
+                            <label for="ePrice">Giá bán (VNĐ)</label>
                             <input type="number" id="ePrice" name="price" min="0" required value="${editVariant.price}">
+                        </div>
+                        <div class="form-group">
+                            <label for="eCostPrice">Giá vốn (VNĐ)</label>
+                            <input type="number" id="eCostPrice" name="costPrice" min="0" value="${editVariant.costPrice}">
                         </div>
                         <div class="form-group">
                             <label for="eStock">Tồn kho</label>
@@ -250,8 +254,12 @@
                         <input type="text" id="sku" name="sku" required placeholder="VD: MSI-RTX5060-8G">
                     </div>
                     <div class="form-group">
-                        <label for="price">Giá (VNĐ)</label>
+                        <label for="price">Giá bán (VNĐ)</label>
                         <input type="number" id="price" name="price" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="costPrice">Giá vốn (VNĐ)</label>
+                        <input type="number" id="costPrice" name="costPrice" min="0" value="0">
                     </div>
                     <div class="form-group">
                         <label for="stockQuantity">Tồn kho</label>
@@ -293,8 +301,12 @@
                         <input type="text" id="vSku" name="sku" required>
                     </div>
                     <div class="form-group">
-                        <label for="vPrice">Giá (VNĐ)</label>
+                        <label for="vPrice">Giá bán (VNĐ)</label>
                         <input type="number" id="vPrice" name="price" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="vCostPrice">Giá vốn (VNĐ)</label>
+                        <input type="number" id="vCostPrice" name="costPrice" min="0" value="0">
                     </div>
                     <div class="form-group">
                         <label for="vStock">Tồn kho</label>

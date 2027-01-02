@@ -38,6 +38,7 @@
         .kpi-trend {
             font-size: 0.8rem;
             font-weight: 600;
+            color: var(--text-muted);
         }
         .chart-grid-2 {
             display: grid;
@@ -49,20 +50,72 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 20px;
+            margin-bottom: 20px;
         }
         .chart-box {
             width: 100%;
-            height: 300px;
+            height: 310px;
+        }
+        .chart-box-tall {
+            width: 100%;
+            height: 380px;
+        }
+        .analytics-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .analytics-table th,
+        .analytics-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+        .analytics-table th {
+            font-weight: 700;
+            color: var(--navy-dark);
+            background: #f8fafc;
+        }
+        .badge-sev {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .sev-SECURITY, .sev-ERROR {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+        .sev-WARN {
+            background: #fef3c7;
+            color: #b45309;
+        }
+        .sev-INFO {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+        .sec-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .sec-mini-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
         }
         @media (max-width: 1100px) {
-            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .kpi-grid, .sec-mini-grid { grid-template-columns: repeat(2, 1fr); }
             .chart-grid-2, .chart-grid-equal { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body class="admin-body">
 
-    <div class="admin-layout">
+    <div class="admin-layout" data-analytics-root data-context-path="${pageContext.request.contextPath}">
         <jsp:include page="/admin/_sidebar.jsp">
             <jsp:param name="active" value="dashboard" />
         </jsp:include>
@@ -71,45 +124,52 @@
             <div class="admin-topbar">
                 <div>
                     <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--navy-dark); margin: 0;">Dashboard &amp; Analytics</h1>
-                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 4px 0 0;">Dữ liệu hiện hiển thị mẫu mô phỏng phục vụ xem trước giao diện.</p>
+                    <p id="analyticsRangeLabel" style="font-size: 0.85rem; color: var(--text-muted); margin: 4px 0 0;">Đang tải dữ liệu phân tích từ PostgreSQL...</p>
                 </div>
-                <div style="display: flex; gap: 10px;">
-                    <select class="form-control" style="width: auto; padding: 8px 14px; font-size: 0.88rem;">
-                        <option>30 ngày gần nhất</option>
-                        <option>7 ngày gần nhất</option>
-                        <option>Quý này</option>
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <select id="analyticsRange" class="form-control" style="width: auto; padding: 8px 14px; font-size: 0.88rem;">
+                        <option value="30d" selected>30 ngày gần nhất</option>
+                        <option value="7d">7 ngày gần nhất</option>
+                        <option value="90d">90 ngày gần nhất</option>
+                        <option value="custom">Tùy chọn</option>
                     </select>
+                    <div id="customRangeBox" style="display: none; gap: 8px; align-items: center;">
+                        <input id="analyticsFrom" type="date" class="form-control" style="width: auto; padding: 6px 10px; font-size: 0.85rem;">
+                        <span>-</span>
+                        <input id="analyticsTo" type="date" class="form-control" style="width: auto; padding: 6px 10px; font-size: 0.85rem;">
+                        <button id="applyAnalyticsRange" type="button" class="btn btn-primary" style="padding: 7px 14px; font-size: 0.85rem;">Áp dụng</button>
+                    </div>
                 </div>
             </div>
 
-            <!-- 4 THẺ KPI -->
+            <!-- 4 THẺ KPI THỰC TẾ -->
             <section class="kpi-grid">
                 <div class="kpi-card">
-                    <div class="kpi-label">Doanh thu tháng</div>
-                    <div class="kpi-value">482,5 triệu</div>
-                    <div class="kpi-trend" style="color: #059669;">▲ +14.2% so với tháng trước</div>
+                    <div class="kpi-label">Doanh thu thuần</div>
+                    <div id="kpiRevenue" class="kpi-value">--</div>
+                    <div id="kpiAov" class="kpi-trend" style="color: #059669;">AOV: --</div>
                 </div>
                 <div class="kpi-card">
                     <div class="kpi-label">Biên lợi nhuận gộp</div>
-                    <div class="kpi-value">18.6%</div>
-                    <div class="kpi-trend" style="color: #059669;">▲ +1.4% điểm phần trăm</div>
+                    <div id="kpiMargin" class="kpi-value">--</div>
+                    <div id="kpiProfit" class="kpi-trend" style="color: #059669;">Lợi nhuận gộp: --</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-label">Đơn hàng hoàn tất</div>
-                    <div class="kpi-value">146</div>
-                    <div class="kpi-trend" style="color: var(--primary);">● 12 đơn đang chờ xử lý</div>
+                    <div class="kpi-label">Đơn hàng hợp lệ</div>
+                    <div id="kpiOrders" class="kpi-value">--</div>
+                    <div id="kpiPending" class="kpi-trend" style="color: var(--primary);">--</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-label">Cấu hình Build PC</div>
-                    <div class="kpi-value">318</div>
-                    <div class="kpi-trend" style="color: #d97706;">↗ 24% chuyển đổi sang giỏ</div>
+                    <div class="kpi-label">Phiên Build PC</div>
+                    <div id="kpiBuilds" class="kpi-value">--</div>
+                    <div id="kpiBuildCr" class="kpi-trend" style="color: #d97706;">CR: --</div>
                 </div>
             </section>
 
             <!-- HÀNG BIỂU ĐỒ 1: DOANH THU & NGUỒN TRAFFIC -->
             <section class="chart-grid-2">
                 <div class="panel-card">
-                    <h3 style="font-size: 1rem; font-weight: 700; color: var(--navy-dark); margin-bottom: 12px;">Doanh thu &amp; Lợi nhuận theo tuần</h3>
+                    <h3 style="font-size: 1rem; font-weight: 700; color: var(--navy-dark); margin-bottom: 12px;">Doanh thu &amp; Lợi nhuận gộp theo thời gian</h3>
                     <div id="revenueChart" class="chart-box"></div>
                 </div>
                 <div class="panel-card">
@@ -118,100 +178,52 @@
                 </div>
             </section>
 
-            <!-- HÀNG BIỂU ĐỒ 2: FUNNEL BUILD PC & DANH MỤC BÁN CHẠY -->
-            <section class="chart-grid-equal">
-                <div class="panel-card">
-                    <h3 style="font-size: 1rem; font-weight: 700; color: var(--navy-dark); margin-bottom: 12px;">Phễu chuyển đổi Build PC (Funnel)</h3>
-                    <div id="funnelChart" class="chart-box"></div>
+            <!-- GIÁM SÁT AN TOÀN & LỐI TẮT PHÂN TÍCH CHUYÊN SÂU -->
+            <section class="panel-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+                    <h3 style="font-size: 1rem; font-weight: 700; color: var(--navy-dark); margin: 0;">Giám sát An toàn &amp; Sự cố hệ thống</h3>
+                    <a href="${pageContext.request.contextPath}/admin/analytics" class="btn btn-primary" style="padding: 7px 14px; font-size: 0.84rem; text-decoration: none;">
+                        Xem Phân tích chuyên sâu (Network, Funnel, Biên LN) →
+                    </a>
                 </div>
-                <div class="panel-card">
-                    <h3 style="font-size: 1rem; font-weight: 700; color: var(--navy-dark); margin-bottom: 12px;">Doanh thu theo nhóm linh kiện</h3>
-                    <div id="categoryChart" class="chart-box"></div>
+                <div class="sec-mini-grid">
+                    <div class="sec-mini-card">
+                        <div style="font-size:0.75rem;color:var(--text-muted);">Tổng Audit Logs</div>
+                        <div id="secTotalLogs" style="font-size:1.2rem;font-weight:800;color:var(--navy-dark);">--</div>
+                    </div>
+                    <div class="sec-mini-card">
+                        <div style="font-size:0.75rem;color:var(--text-muted);">Cảnh báo Security/Error</div>
+                        <div id="secAlertsCount" style="font-size:1.2rem;font-weight:800;color:#b91c1c;">--</div>
+                    </div>
+                    <div class="sec-mini-card">
+                        <div style="font-size:0.75rem;color:var(--text-muted);">Login Fail / 403</div>
+                        <div id="secAuthFail" style="font-size:1.2rem;font-weight:800;color:#b45309;">--</div>
+                    </div>
+                    <div class="sec-mini-card">
+                        <div style="font-size:0.75rem;color:var(--text-muted);">Lỗi thanh toán</div>
+                        <div id="secPayFail" style="font-size:1.2rem;font-weight:800;color:#b45309;">--</div>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="analytics-table">
+                        <thead>
+                            <tr>
+                                <th>Mức độ</th>
+                                <th>Hành động</th>
+                                <th>Tác nhân</th>
+                                <th>IP</th>
+                                <th>Chi tiết</th>
+                            </tr>
+                        </thead>
+                        <tbody id="securityAlertsBody">
+                            <tr><td colspan="5" style="text-align:center;color:#64748b;">Đang tải...</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </section>
         </main>
     </div>
 
-    <script>
-        // 1. Doanh thu & Lợi nhuận
-        const revChart = echarts.init(document.getElementById('revenueChart'));
-        revChart.setOption({
-            tooltip: { trigger: 'axis' },
-            legend: { data: ['Doanh thu (tr)', 'Lợi nhuận (tr)'] },
-            xAxis: { type: 'category', data: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'] },
-            yAxis: { type: 'value' },
-            series: [
-                { name: 'Doanh thu (tr)', type: 'bar', data: [58, 72, 65, 89, 94, 78, 102], itemStyle: { color: '#2563eb', borderRadius: [6, 6, 0, 0] } },
-                { name: 'Lợi nhuận (tr)', type: 'line', smooth: true, data: [10, 14, 12, 17, 18, 15, 20], itemStyle: { color: '#059669' } }
-            ]
-        });
-
-        // 2. Nguồn Traffic UTM
-        const trafficChart = echarts.init(document.getElementById('trafficChart'));
-        trafficChart.setOption({
-            tooltip: { trigger: 'item' },
-            legend: {
-                orient: 'vertical',
-                right: 8,
-                top: 'middle',
-                width: '34%',
-                itemWidth: 10,
-                itemHeight: 10,
-                itemGap: 12,
-                textStyle: { fontSize: 11 }
-            },
-            series: [{
-                type: 'pie',
-                center: ['34%', '50%'],
-                radius: ['40%', '66%'],
-                label: { show: false },
-                labelLine: { show: false },
-                data: [
-                    { value: 42, name: 'Organic SEO' },
-                    { value: 28, name: 'Facebook Ads' },
-                    { value: 18, name: 'TikTok' },
-                    { value: 12, name: 'Direct / Khác' }
-                ]
-            }]
-        });
-
-        // 3. Funnel Build PC
-        const funnelChart = echarts.init(document.getElementById('funnelChart'));
-        funnelChart.setOption({
-            tooltip: { trigger: 'item' },
-            series: [{
-                type: 'funnel',
-                left: '10%',
-                width: '80%',
-                data: [
-                    { value: 100, name: 'Xem sản phẩm' },
-                    { value: 62, name: 'Mở Build PC' },
-                    { value: 38, name: 'Lưu / Xuất PDF' },
-                    { value: 24, name: 'Thêm vào giỏ' },
-                    { value: 14, name: 'Thanh toán' }
-                ]
-            }]
-        });
-
-        // 4. Doanh thu theo danh mục
-        const catChart = echarts.init(document.getElementById('categoryChart'));
-        catChart.setOption({
-            tooltip: { trigger: 'axis' },
-            xAxis: { type: 'value' },
-            yAxis: { type: 'category', data: ['Case/Tản', 'PSU', 'SSD', 'RAM', 'Mainboard', 'CPU', 'VGA'] },
-            series: [{
-                type: 'bar',
-                data: [22, 31, 45, 58, 72, 118, 136],
-                itemStyle: { color: '#0f172a', borderRadius: [0, 6, 6, 0] }
-            }]
-        });
-
-        window.addEventListener('resize', () => {
-            revChart.resize();
-            trafficChart.resize();
-            funnelChart.resize();
-            catChart.resize();
-        });
-    </script>
+    <script src="${pageContext.request.contextPath}/js/admin-dashboard.js?v=2" defer></script>
 </body>
 </html>

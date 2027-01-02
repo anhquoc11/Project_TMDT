@@ -17,6 +17,9 @@ public class ProductVariant {
 
     private double price;
 
+    @Column(name = "cost_price")
+    private Double costPrice = 0.0;
+
     @Column(name = "warranty_months")
     private int warrantyMonths;
 
@@ -85,6 +88,14 @@ public class ProductVariant {
 
     public void setPrice(double price) {
         this.price = price;
+    }
+
+    public double getCostPrice() {
+        return costPrice != null ? costPrice : 0.0;
+    }
+
+    public void setCostPrice(Double costPrice) {
+        this.costPrice = costPrice != null ? costPrice : 0.0;
     }
 
     public int getWarrantyMonths() {
