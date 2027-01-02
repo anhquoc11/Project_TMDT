@@ -166,7 +166,10 @@
 
             <!-- CHI TIẾT UTM -->
             <section class="panel-card">
-                <h3 style="font-size: 1rem; font-weight: 700; color: var(--navy-dark); margin-bottom: 12px;">Hiệu quả nguồn Traffic UTM &amp; Chia sẻ cấu hình</h3>
+                <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                    <h3 style="font-size: 1rem; font-weight: 700; color: var(--navy-dark); margin: 0;">Hiệu quả nguồn Traffic UTM &amp; Chia sẻ cấu hình</h3>
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">Đo theo phiên duy nhất (<code>session_id</code>) trong khoảng ngày lọc; UTM attribution lưu tối đa 30 ngày.</span>
+                </div>
                 <div style="overflow-x: auto;">
                     <table class="analytics-table">
                         <thead>
@@ -175,9 +178,9 @@
                                 <th>Medium</th>
                                 <th>Campaign</th>
                                 <th style="text-align:right;">Phiên</th>
-                                <th style="text-align:right;">Share</th>
-                                <th style="text-align:right;">Đơn</th>
-                                <th style="text-align:right;">CR</th>
+                                <th style="text-align:right;">Phiên có chia sẻ</th>
+                                <th style="text-align:right;">Phiên mua</th>
+                                <th style="text-align:right;">CR (Phiên)</th>
                             </tr>
                         </thead>
                         <tbody id="utmTableBody">

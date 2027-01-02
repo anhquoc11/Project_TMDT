@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Date;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -88,11 +89,11 @@ public class TrackingServlet extends HttpServlet {
 
         String utmBlock = extractObjectBlock(body, "utm");
         if (utmBlock != null) {
-            event.setUtmSource(extractString(utmBlock, "source", 120));
-            event.setUtmMedium(extractString(utmBlock, "medium", 120));
-            event.setUtmCampaign(extractString(utmBlock, "campaign", 120));
-            event.setUtmContent(extractString(utmBlock, "content", 120));
-            event.setUtmTerm(extractString(utmBlock, "term", 120));
+            event.setUtmSource(normalizeUtm(extractString(utmBlock, "source", 120)));
+            event.setUtmMedium(normalizeUtm(extractString(utmBlock, "medium", 120)));
+            event.setUtmCampaign(normalizeUtm(extractString(utmBlock, "campaign", 120)));
+            event.setUtmContent(normalizeUtm(extractString(utmBlock, "content", 120)));
+            event.setUtmTerm(normalizeUtm(extractString(utmBlock, "term", 120)));
         }
 
         event.setIpAddress(extractClientIp(req));
@@ -180,5 +181,11 @@ public class TrackingServlet extends HttpServlet {
     private String truncate(String val, int maxLen) {
         if (val == null) return null;
         return val.length() <= maxLen ? val : val.substring(0, maxLen);
+    }
+
+    private String normalizeUtm(String val) {
+        if (val == null) return null;
+        String cleaned = val.trim().toLowerCase(Locale.ROOT);
+        return cleaned.isEmpty() ? null : cleaned;
     }
 }

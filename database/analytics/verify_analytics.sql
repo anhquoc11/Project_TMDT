@@ -77,3 +77,30 @@ FROM audit_logs
 WHERE created_at >= NOW() - INTERVAL '30 days'
 GROUP BY severity, action
 ORDER BY total DESC;
+
+-- 6. Đối soát hiệu quả nguồn Traffic UTM & Chia sẻ cấu hình (đo theo phiên duy nhất)
+SELECT
+    COALESCE(NULLIF(utm_source, ''), 'Direct / Organic') AS source,
+    COALESCE(NULLIF(utm_medium, ''), '-') AS medium,
+    COALESCE(NULLIF(utm_campaign, ''), '-') AS campaign,
+    COUNT(DISTINCT COALESCE(NULLIF(session_id, ''), event_id)) AS sessions,
+    COUNT(DISTINCT CASE WHEN event_name = 'share_configuration'
+        THEN COALESCE(NULLIF(session_id, ''), event_id) END) AS shared_sessions,
+    COUNT(DISTINCT CASE WHEN event_name = 'purchase'
+        THEN COALESCE(NULLIF(session_id, ''), event_id) END) AS purchase_sessions,
+    ROUND(
+        COUNT(DISTINCT CASE WHEN event_name = 'purchase'
+            THEN COALESCE(NULLIF(session_id, ''), event_id) END) * 100.0
+        / NULLIF(COUNT(DISTINCT COALESCE(NULLIF(session_id, ''), event_id)), 0),
+        1
+    ) AS conversion_rate_pct
+FROM tracking_events
+WHERE occurred_at >= NOW() - INTERVAL '30 days'
+GROUP BY source, medium, campaign
+ORDER BY sessions DESC, purchase_sessions DESC;
+
+-- 7. Kiểm tra chống trùng lặp event_id (kỳ vọng trả về 0 dòng)
+SELECT event_id, COUNT(*) AS dup_count
+FROM tracking_events
+GROUP BY event_id
+HAVING COUNT(*) > 1;
