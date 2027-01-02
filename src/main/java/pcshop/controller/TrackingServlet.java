@@ -97,6 +97,7 @@ public class TrackingServlet extends HttpServlet {
         }
 
         event.setIpAddress(extractClientIp(req));
+        event.setDeviceType(detectDeviceType(req.getHeader("User-Agent")));
         event.setOccurredAt(parseIsoDate(extractString(body, "occurred_at", 40)));
 
         boolean saved = trackingEventDAO.saveIfNotExists(event);
@@ -187,5 +188,19 @@ public class TrackingServlet extends HttpServlet {
         if (val == null) return null;
         String cleaned = val.trim().toLowerCase(Locale.ROOT);
         return cleaned.isEmpty() ? null : cleaned;
+    }
+
+    private String detectDeviceType(String userAgent) {
+        if (userAgent == null || userAgent.isBlank()) {
+            return "Desktop";
+        }
+        String ua = userAgent.toLowerCase(Locale.ROOT);
+        if (ua.contains("ipad") || ua.contains("tablet") || (ua.contains("android") && !ua.contains("mobile"))) {
+            return "Tablet";
+        }
+        if (ua.contains("mobile") || ua.contains("iphone") || ua.contains("ipod") || ua.contains("android")) {
+            return "Mobile";
+        }
+        return "Desktop";
     }
 }

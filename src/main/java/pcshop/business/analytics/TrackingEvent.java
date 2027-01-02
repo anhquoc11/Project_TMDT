@@ -78,6 +78,9 @@ public class TrackingEvent {
     @Column(name = "ip_address", length = 64)
     private String ipAddress;
 
+    @Column(name = "device_type", length = 20)
+    private String deviceType;
+
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "occurred_at", nullable = false)
     private Date occurredAt;
@@ -242,6 +245,14 @@ public class TrackingEvent {
 
     public void setIpAddress(String ipAddress) {
         this.ipAddress = ipAddress;
+    }
+
+    public String getDeviceType() {
+        return deviceType;
+    }
+
+    public void setDeviceType(String deviceType) {
+        this.deviceType = deviceType;
     }
 
     public Date getOccurredAt() {
