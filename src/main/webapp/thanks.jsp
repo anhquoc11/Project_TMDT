@@ -4,7 +4,13 @@
 <c:set var="pageTitle" value="Đặt hàng thành công - PCShop"/>
 <jsp:include page="/includes/header.jsp"/>
 
-<div class="card success-card" data-purchase-value="${not empty requestScope.order ? requestScope.order.totalAmount : ''}">
+<c:set var="resolvedOrderId" value="${empty requestScope.order.id ? param.orderId : requestScope.order.id}"/>
+<c:set var="resolvedPaymentMethod" value="${not empty requestScope.order and not empty requestScope.order.payment ? requestScope.order.payment.provider : 'COD'}"/>
+<div class="card success-card"
+     data-purchase-value="${not empty requestScope.order ? requestScope.order.totalAmount : ''}"
+     data-order-id="<c:out value='${resolvedOrderId}'/>"
+     data-event-id="<c:if test='${not empty resolvedOrderId}'>purchase_order_${resolvedOrderId}</c:if>"
+     data-payment-method="<c:out value='${resolvedPaymentMethod}'/>">
     <div class="success-icon">✓</div>
     <h1 style="font-size:1.6rem; color:var(--dark); margin-bottom:8px;">Đặt hàng thành công!</h1>
     <p style="color:var(--text-muted);">

@@ -15,7 +15,18 @@
 
     <main class="container page-shell">
         <div class="panel-card" style="max-width: 560px; margin: 24px auto; text-align: center; padding: 48px 32px;"
-             data-payment-failed="${status != 'success'}">
+             <c:if test="${status == 'success'}">
+                 data-purchase-value="${not empty orderAmount ? orderAmount : ''}"
+                 data-order-id="<c:out value='${orderCode}'/>"
+                 data-event-id="<c:if test='${not empty orderCode}'>purchase_order_${orderCode}</c:if>"
+                 data-payment-method="<c:out value='${paymentMethod}'/>"
+             </c:if>
+             <c:if test="${status != 'success'}">
+                 data-payment-failed="true"
+                 data-order-id="<c:out value='${orderCode}'/>"
+                 data-event-id="<c:if test='${not empty orderCode}'>payment_failed_order_${orderCode}</c:if>"
+                 data-payment-method="<c:out value='${paymentMethod}'/>"
+             </c:if>>
             <c:choose>
                 <c:when test="${status == 'success'}">
                     <div style="width: 64px; height: 64px; border-radius: 50%; background: #ecfdf5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 18px;">✓</div>

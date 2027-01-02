@@ -11,6 +11,7 @@ import pcshop.business.order.Order;
 import pcshop.business.user.Customer;
 import pcshop.business.voucher.Voucher;
 import pcshop.service.AuditLogService;
+import pcshop.service.ConversionTrackingService;
 import pcshop.service.OrderService;
 import pcshop.service.PaymentService;
 import pcshop.service.VoucherService;
@@ -29,6 +30,7 @@ public class CheckoutServlet extends HttpServlet {
     private final VoucherService voucherService = new VoucherService();
     private final PaymentService paymentService = new PaymentService();
     private final AuditLogService auditLogService = new AuditLogService();
+    private final ConversionTrackingService conversionTrackingService = new ConversionTrackingService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -112,6 +114,9 @@ public class CheckoutServlet extends HttpServlet {
                     "Đặt hàng thành công (" + paymentMethod + ") - Tổng tiền: " + Math.round(order.getTotalAmount()) + "đ"
             );
 
+            // Lưu UTM theo đơn để giữ nguyên attribution khi redirect sang VNPay/Sandbox
+            conversionTrackingService.rememberOrderUtm(request, order.getId());
+
             if ("VNPAY".equals(paymentMethod)) {
                 if (paymentService.isLiveVnpayConfigured()) {
                     String returnUrl = getBaseUrl(request) + request.getContextPath() + "/payment/vnpay-return";
@@ -129,6 +134,9 @@ public class CheckoutServlet extends HttpServlet {
                 response.sendRedirect(request.getContextPath() + "/payment/sandbox?orderId=" + order.getId() + "&sig=" + sig);
                 return;
             }
+
+            // COD: phát sự kiện purchase server-side với event_id cố định purchase_order_{id}
+            conversionTrackingService.recordPurchase(request, order, paymentMethod);
 
             request.setAttribute("order", order);
             request.getRequestDispatcher("/thanks.jsp").forward(request, response);

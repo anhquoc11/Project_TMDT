@@ -16,6 +16,7 @@ import pcshop.dao.ProductDAO;
 import pcshop.service.InventoryService;
 import pcshop.service.PCBuilderService;
 import pcshop.service.QuoteService;
+import pcshop.service.RemarketingSegmentService;
 import pcshop.util.JsonUtil;
 
 import java.io.IOException;
@@ -27,7 +28,8 @@ import java.util.List;
         "/api/products/*",
         "/api/inventory/summary",
         "/api/pc-builder/check",
-        "/api/quote/verify"
+        "/api/quote/verify",
+        "/api/remarketing/segment"
 })
 public class ApiServlet extends HttpServlet {
 
@@ -35,6 +37,7 @@ public class ApiServlet extends HttpServlet {
     private final InventoryDAO inventoryDAO = new InventoryDAO();
     private final PCBuilderService pcBuilderService = new PCBuilderService();
     private final QuoteService quoteService = new QuoteService();
+    private final RemarketingSegmentService remarketingService = new RemarketingSegmentService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -46,6 +49,7 @@ public class ApiServlet extends HttpServlet {
             case "/api/products" -> handleProductsApi(req, resp);
             case "/api/inventory/summary" -> handleInventorySummaryApi(req, resp);
             case "/api/quote/verify" -> handleQuoteVerifyApi(req, resp);
+            case "/api/remarketing/segment" -> handleRemarketingSegmentApi(req, resp);
             default -> resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
         }
     }
@@ -154,6 +158,12 @@ public class ApiServlet extends HttpServlet {
         UserPCConfig baseConfig = session != null ? (UserPCConfig) session.getAttribute("myPcConfig") : null;
         PCBuilderService.BuildEvaluation eval = pcBuilderService.evaluateFullBuild(components, baseConfig);
         resp.getWriter().write(eval.toJson());
+    }
+
+    private void handleRemarketingSegmentApi(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        boolean refresh = "true".equalsIgnoreCase(req.getParameter("refresh"));
+        RemarketingSegmentService.RemarketingOffer offer = remarketingService.resolveOfferForRequest(req, refresh);
+        resp.getWriter().write(offer.toJson());
     }
 
     private void handleQuoteVerifyApi(HttpServletRequest req, HttpServletResponse resp) throws IOException {
