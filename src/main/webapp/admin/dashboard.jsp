@@ -97,7 +97,7 @@
         }
         .sec-mini-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(6, 1fr);
             gap: 12px;
             margin-bottom: 16px;
         }
@@ -106,6 +106,51 @@
             border: 1px solid var(--border);
             border-radius: 10px;
             padding: 12px 14px;
+        }
+        .filter-pill-bar {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            padding: 10px 14px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            color: #1e40af;
+        }
+        .drilldown-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .drilldown-backdrop.is-open { display: flex; }
+        .drilldown-modal {
+            background: #fff;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 820px;
+            max-height: 82vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+        }
+        .drilldown-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .drilldown-body {
+            padding: 16px 20px;
+            overflow-y: auto;
         }
         @media (max-width: 1100px) {
             .kpi-grid, .sec-mini-grid { grid-template-columns: repeat(2, 1fr); }
@@ -133,6 +178,12 @@
                         <option value="90d">90 ngày gần nhất</option>
                         <option value="custom">Tùy chọn</option>
                     </select>
+                    <select id="analyticsCategory" class="form-control" style="width: auto; padding: 8px 14px; font-size: 0.88rem;">
+                        <option value="">Tất cả danh mục</option>
+                    </select>
+                    <select id="analyticsUtmSource" class="form-control" style="width: auto; padding: 8px 14px; font-size: 0.88rem;">
+                        <option value="">Tất cả kênh UTM</option>
+                    </select>
                     <div id="customRangeBox" style="display: none; gap: 8px; align-items: center;">
                         <input id="analyticsFrom" type="date" class="form-control" style="width: auto; padding: 6px 10px; font-size: 0.85rem;">
                         <span>-</span>
@@ -140,6 +191,11 @@
                         <button id="applyAnalyticsRange" type="button" class="btn btn-primary" style="padding: 7px 14px; font-size: 0.85rem;">Áp dụng</button>
                     </div>
                 </div>
+            </div>
+
+            <div id="activeFilterBar" class="filter-pill-bar">
+                <span id="activeFilterText"></span>
+                <button id="clearAnalyticsFilters" type="button" class="btn" style="padding: 4px 10px; font-size: 0.8rem; background: #fff; border: 1px solid #93c5fd; color: #1e40af; border-radius: 6px; cursor: pointer;">Xóa bộ lọc chéo</button>
             </div>
 
             <!-- 4 THẺ KPI THỰC TẾ -->
@@ -169,11 +225,17 @@
             <!-- HÀNG BIỂU ĐỒ 1: DOANH THU & NGUỒN TRAFFIC -->
             <section class="chart-grid-2">
                 <div class="panel-card">
-                    <h3 style="font-size: 1rem; font-weight: 700; color: var(--navy-dark); margin-bottom: 12px;">Doanh thu &amp; Lợi nhuận gộp theo thời gian</h3>
+                    <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                        <h3 style="font-size: 1rem; font-weight: 700; color: var(--navy-dark); margin: 0;">Doanh thu &amp; Lợi nhuận gộp theo thời gian</h3>
+                        <span style="font-size: 0.78rem; color: var(--text-muted);">Bấm vào cột để xem chi tiết đơn hàng (Drill-down)</span>
+                    </div>
                     <div id="revenueChart" class="chart-box"></div>
                 </div>
                 <div class="panel-card">
-                    <h3 style="font-size: 1rem; font-weight: 700; color: var(--navy-dark); margin-bottom: 12px;">Nguồn Traffic (UTM)</h3>
+                    <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                        <h3 style="font-size: 1rem; font-weight: 700; color: var(--navy-dark); margin: 0;">Nguồn Traffic (UTM)</h3>
+                        <span style="font-size: 0.78rem; color: var(--text-muted);">Bấm vào kênh để lọc chéo (Cross-filter)</span>
+                    </div>
                     <div id="trafficChart" class="chart-box"></div>
                 </div>
             </section>
@@ -203,6 +265,18 @@
                         <div style="font-size:0.75rem;color:var(--text-muted);">Lỗi thanh toán</div>
                         <div id="secPayFail" style="font-size:1.2rem;font-weight:800;color:#b45309;">--</div>
                     </div>
+                    <div class="sec-mini-card">
+                        <div style="font-size:0.75rem;color:var(--text-muted);">Tỷ lệ lỗi thanh toán</div>
+                        <div id="secPayFailRate" style="font-size:1.2rem;font-weight:800;color:#b45309;">--</div>
+                    </div>
+                    <div class="sec-mini-card">
+                        <div style="font-size:0.75rem;color:var(--text-muted);">Tỷ lệ đơn hủy/trả</div>
+                        <div id="secCancelRate" style="font-size:1.2rem;font-weight:800;color:#b91c1c;">--</div>
+                    </div>
+                </div>
+                <div style="margin-bottom: 18px;">
+                    <h4 style="font-size: 0.9rem; font-weight: 700; color: var(--navy-dark); margin: 0 0 8px;">Diễn biến sự cố vận hành theo ngày (Đăng nhập bất thường · Lỗi thanh toán · Đơn hủy)</h4>
+                    <div id="securityChart" style="width: 100%; height: 240px;"></div>
                 </div>
                 <div style="overflow-x: auto;">
                     <table class="analytics-table">
@@ -224,6 +298,33 @@
         </main>
     </div>
 
-    <script src="${pageContext.request.contextPath}/js/admin-dashboard.js?v=2" defer></script>
+    <div id="drilldownModal" class="drilldown-backdrop" role="dialog" aria-modal="true" aria-labelledby="drilldownTitle">
+        <div class="drilldown-modal">
+            <div class="drilldown-head">
+                <h3 id="drilldownTitle" style="margin: 0; font-size: 1.05rem; color: var(--navy-dark);">Chi tiết đơn hàng (Drill-down)</h3>
+                <button id="closeDrilldown" type="button" style="border: none; background: transparent; font-size: 1.3rem; cursor: pointer; color: #64748b;">&times;</button>
+            </div>
+            <div class="drilldown-body">
+                <table class="analytics-table">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Thời gian</th>
+                            <th>Khách hàng</th>
+                            <th>Sản phẩm</th>
+                            <th style="text-align:right;">SL</th>
+                            <th style="text-align:right;">Doanh thu</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="drilldownBody">
+                        <tr><td colspan="7" style="text-align:center;color:#64748b;">Đang tải...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="${pageContext.request.contextPath}/js/admin-dashboard.js?v=3" defer></script>
 </body>
 </html>

@@ -6,16 +6,32 @@
 
     const ctxPath = root.dataset.contextPath || "";
     const endpoint = ctxPath + "/admin/analytics/data";
+    const drilldownEndpoint = ctxPath + "/admin/analytics/drilldown";
 
     const rangeSelect = document.getElementById("analyticsRange");
+    const categorySelect = document.getElementById("analyticsCategory");
+    const utmSelect = document.getElementById("analyticsUtmSource");
     const customRangeBox = document.getElementById("customRangeBox");
     const fromInput = document.getElementById("analyticsFrom");
     const toInput = document.getElementById("analyticsTo");
     const applyBtn = document.getElementById("applyAnalyticsRange");
     const rangeLabel = document.getElementById("analyticsRangeLabel");
+    const activeFilterBar = document.getElementById("activeFilterBar");
+    const activeFilterText = document.getElementById("activeFilterText");
+    const clearFiltersBtn = document.getElementById("clearAnalyticsFilters");
+
+    const drilldownModal = document.getElementById("drilldownModal");
+    const drilldownTitle = document.getElementById("drilldownTitle");
+    const drilldownBody = document.getElementById("drilldownBody");
+    const closeDrilldownBtn = document.getElementById("closeDrilldown");
 
     const vndFmt = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 });
     const numFmt = new Intl.NumberFormat("vi-VN");
+
+    let currentCategoryId = "";
+    let currentUtmSource = "";
+    let lastCategoryList = [];
+    let lastRangeGroupByWeek = false;
 
     function initChart(id) {
         const el = document.getElementById(id);
@@ -27,7 +43,8 @@
         traffic: initChart("trafficChart"),
         funnel: initChart("funnelChart"),
         category: initChart("categoryChart"),
-        network: initChart("coPurchaseChart")
+        network: initChart("coPurchaseChart"),
+        security: initChart("securityChart")
     };
 
     function setText(id, value) {
@@ -63,6 +80,99 @@
         };
     }
 
+    function syncFilterOptions(options) {
+        if (!options) return;
+        if (categorySelect && categorySelect.options.length <= 1 && Array.isArray(options.categories)) {
+            options.categories.forEach((c) => {
+                const opt = document.createElement("option");
+                opt.value = String(c.id);
+                opt.textContent = c.name;
+                categorySelect.appendChild(opt);
+            });
+            if (currentCategoryId) categorySelect.value = currentCategoryId;
+        }
+        if (utmSelect && utmSelect.options.length <= 1 && Array.isArray(options.utmSources)) {
+            options.utmSources.forEach((src) => {
+                const opt = document.createElement("option");
+                opt.value = src;
+                opt.textContent = src;
+                utmSelect.appendChild(opt);
+            });
+            if (currentUtmSource) utmSelect.value = currentUtmSource;
+        }
+    }
+
+    function updateFilterBanner() {
+        if (!activeFilterBar || !activeFilterText) return;
+        const parts = [];
+        if (currentCategoryId && categorySelect) {
+            const selectedOpt = categorySelect.options[categorySelect.selectedIndex];
+            parts.push("Danh mục: " + (selectedOpt ? selectedOpt.textContent : "#" + currentCategoryId));
+        }
+        if (currentUtmSource) {
+            parts.push("Kênh UTM: " + currentUtmSource);
+        }
+        if (parts.length > 0) {
+            activeFilterText.textContent = "Đang lọc chéo (Cross-filter) — " + parts.join(" · ");
+            activeFilterBar.style.display = "flex";
+        } else {
+            activeFilterBar.style.display = "none";
+        }
+    }
+
+    function buildQueryParams() {
+        const range = rangeSelect ? rangeSelect.value : "30d";
+        const params = new URLSearchParams({ range });
+        if (range === "custom" && fromInput && toInput && fromInput.value && toInput.value) {
+            params.set("from", fromInput.value);
+            params.set("to", toInput.value);
+        }
+        if (currentCategoryId) {
+            params.set("categoryId", currentCategoryId);
+        }
+        if (currentUtmSource) {
+            params.set("utmSource", currentUtmSource);
+        }
+        return params;
+    }
+
+    function openDrilldown(title, extraParams) {
+        if (!drilldownModal || !drilldownBody) return;
+        if (drilldownTitle) drilldownTitle.textContent = title;
+        drilldownBody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;">Đang tải chi tiết...</td></tr>';
+        drilldownModal.classList.add("is-open");
+
+        const params = buildQueryParams();
+        if (extraParams) {
+            Object.keys(extraParams).forEach((k) => {
+                if (extraParams[k]) params.set(k, String(extraParams[k]));
+            });
+        }
+        fetch(drilldownEndpoint + "?" + params.toString(), { credentials: "same-origin" })
+            .then((res) => res.json())
+            .then((data) => {
+                const items = data.items || [];
+                if (items.length === 0) {
+                    drilldownBody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;">Không có đơn hàng nào khớp bộ lọc.</td></tr>';
+                    return;
+                }
+                drilldownBody.innerHTML = items.map((it) => `
+                    <tr>
+                        <td><strong>#${it.orderId}</strong></td>
+                        <td>${escapeHtml(it.createdAt)}</td>
+                        <td>${escapeHtml(it.customerName)}</td>
+                        <td>${escapeHtml(it.productName)}</td>
+                        <td style="text-align:right;">${numFmt.format(it.quantity)}</td>
+                        <td style="text-align:right;">${vndFmt.format(it.lineRevenue)} đ</td>
+                        <td><code>${escapeHtml(it.status)}</code></td>
+                    </tr>
+                `).join("");
+            })
+            .catch(() => {
+                drilldownBody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#b91c1c;">Không thể tải chi tiết đơn hàng.</td></tr>';
+            });
+    }
+
     function renderKpis(kpis) {
         setText("kpiRevenue", formatCurrency(kpis.revenue));
         setText("kpiAov", "AOV: " + formatCurrency(kpis.aov));
@@ -80,6 +190,8 @@
         setText("anaBuildConverted", numFmt.format(kpis.buildConverted || 0));
         setText("anaBuildCr", (Number(kpis.buildConversionRate) || 0).toFixed(1) + "%");
         setText("anaSavedQuotes", numFmt.format(kpis.savedConfigs || 0) + " / " + numFmt.format(kpis.quotesCreated || 0));
+
+        setText("secCancelRate", (Number(kpis.cancelRate) || 0).toFixed(1) + "%");
     }
 
     function renderRevenueChart(series) {
@@ -157,7 +269,7 @@
 
         charts.traffic.clear();
         charts.traffic.setOption({
-            tooltip: { trigger: "item", formatter: "{b}: {c} phiên ({d}%)" },
+            tooltip: { trigger: "item", formatter: "{b}: {c} phiên ({d}%)<br/><i>Bấm để lọc chéo</i>" },
             legend: {
                 orient: "vertical",
                 right: 8,
@@ -222,11 +334,12 @@
 
         if (!charts.category) return;
         if (!categories || categories.length === 0) {
+            lastCategoryList = [];
             charts.category.clear();
             charts.category.setOption(emptyGraphic("Chưa có dữ liệu bán hàng theo danh mục"));
             return;
         }
-        const sorted = categories.slice().reverse();
+        lastCategoryList = categories.slice().reverse();
         charts.category.clear();
         charts.category.setOption({
             tooltip: {
@@ -234,11 +347,12 @@
                 axisPointer: { type: "shadow" },
                 formatter: (params) => {
                     const idx = params[0].dataIndex;
-                    const item = sorted[idx];
+                    const item = lastCategoryList[idx];
                     return `<strong>${escapeHtml(item.category)}</strong><br/>`
                         + `Doanh thu: ${vndFmt.format(item.revenue)} đ<br/>`
                         + `Lợi nhuận: ${vndFmt.format(item.profit)} đ<br/>`
-                        + `Biên lợi nhuận: ${(Number(item.marginPct) || 0).toFixed(1)}%`;
+                        + `Biên lợi nhuận: ${(Number(item.marginPct) || 0).toFixed(1)}%<br/>`
+                        + `<i>Bấm để lọc chéo theo danh mục</i>`;
                 }
             },
             legend: { data: ["Doanh thu", "Lợi nhuận"] },
@@ -249,18 +363,18 @@
                     formatter: (v) => v >= 1_000_000 ? (v / 1_000_000) + "tr" : vndFmt.format(v)
                 }
             },
-            yAxis: { type: "category", data: sorted.map((c) => c.category) },
+            yAxis: { type: "category", data: lastCategoryList.map((c) => c.category) },
             series: [
                 {
                     name: "Doanh thu",
                     type: "bar",
-                    data: sorted.map((c) => c.revenue),
+                    data: lastCategoryList.map((c) => c.revenue),
                     itemStyle: { color: "#0f172a", borderRadius: [0, 4, 4, 0] }
                 },
                 {
                     name: "Lợi nhuận",
                     type: "bar",
-                    data: sorted.map((c) => c.profit),
+                    data: lastCategoryList.map((c) => c.profit),
                     itemStyle: { color: "#10b981", borderRadius: [0, 4, 4, 0] }
                 }
             ]
@@ -321,7 +435,7 @@
                         const d = network.links[params.dataIndex];
                         return `${escapeHtml(d.sourceName)} + ${escapeHtml(d.targetName)}<br/><strong>${d.value}</strong> đơn mua kèm`;
                     }
-                    return `<strong>${escapeHtml(params.data.name)}</strong><br/>Tổng lượt ghép cặp: ${params.data.value}`;
+                    return `<strong>${escapeHtml(params.data.name)}</strong><br/>Tổng lượt ghép cặp: ${params.data.value}<br/><i>Bấm để xem đơn hàng (Drill-down)</i>`;
                 }
             },
             legend: [{ data: categories.map((c) => c.name), type: "scroll", bottom: 0 }],
@@ -346,6 +460,30 @@
         setText("secAlertsCount", numFmt.format((security.securityCount || 0) + (security.errorCount || 0)));
         setText("secAuthFail", numFmt.format(security.authFailCount || 0));
         setText("secPayFail", numFmt.format(security.paymentFailedCount || 0));
+        setText("secPayFailRate", (Number(security.paymentFailedRate) || 0).toFixed(1) + "%");
+
+        if (charts.security) {
+            const series = security.series || [];
+            if (series.length === 0) {
+                charts.security.clear();
+                charts.security.setOption(emptyGraphic("Chưa có dữ liệu sự cố theo ngày"));
+            } else {
+                charts.security.clear();
+                charts.security.setOption({
+                    tooltip: { trigger: "axis" },
+                    legend: { data: ["Login Fail / 403", "Lỗi thanh toán", "Đơn hủy/trả", "Security/Error"] },
+                    grid: { left: 45, right: 16, top: 34, bottom: 26 },
+                    xAxis: { type: "category", data: series.map((s) => s.label) },
+                    yAxis: { type: "value", minInterval: 1 },
+                    series: [
+                        { name: "Login Fail / 403", type: "bar", stack: "sec", data: series.map((s) => s.authFail), itemStyle: { color: "#f59e0b" } },
+                        { name: "Lỗi thanh toán", type: "bar", stack: "sec", data: series.map((s) => s.payFail), itemStyle: { color: "#ef4444" } },
+                        { name: "Đơn hủy/trả", type: "line", smooth: true, data: series.map((s) => s.cancelled), itemStyle: { color: "#6366f1" } },
+                        { name: "Security/Error", type: "line", smooth: true, data: series.map((s) => s.secError), itemStyle: { color: "#991b1b" } }
+                    ]
+                });
+            }
+        }
 
         const tbody = document.getElementById("securityAlertsBody");
         if (!tbody) return;
@@ -367,8 +505,13 @@
 
     function renderAll(payload) {
         if (!payload) return;
-        if (payload.range && rangeLabel) {
-            rangeLabel.textContent = `Dữ liệu từ ${payload.range.startDate} đến ${payload.range.endDate}`;
+        syncFilterOptions(payload.filterOptions);
+        updateFilterBanner();
+        if (payload.range) {
+            lastRangeGroupByWeek = Boolean(payload.range.groupByWeek);
+            if (rangeLabel) {
+                rangeLabel.textContent = `Dữ liệu từ ${payload.range.startDate} đến ${payload.range.endDate}`;
+            }
         }
         renderKpis(payload.kpis || {});
         renderRevenueChart(payload.revenueSeries || []);
@@ -380,12 +523,7 @@
     }
 
     function loadData() {
-        const range = rangeSelect ? rangeSelect.value : "30d";
-        const params = new URLSearchParams({ range });
-        if (range === "custom" && fromInput && toInput && fromInput.value && toInput.value) {
-            params.set("from", fromInput.value);
-            params.set("to", toInput.value);
-        }
+        const params = buildQueryParams();
         fetch(endpoint + "?" + params.toString(), { credentials: "same-origin" })
             .then((res) => {
                 if (!res.ok) throw new Error("HTTP " + res.status);
@@ -397,6 +535,63 @@
             });
     }
 
+    // Cross-filtering & Drill-down events
+    if (charts.traffic) {
+        charts.traffic.on("click", (params) => {
+            if (!params || !params.name) return;
+            currentUtmSource = (currentUtmSource === params.name) ? "" : params.name;
+            if (utmSelect) utmSelect.value = currentUtmSource;
+            loadData();
+        });
+    }
+
+    if (charts.category) {
+        charts.category.on("click", (params) => {
+            const item = lastCategoryList[params.dataIndex];
+            if (!item || !item.categoryId) return;
+            const clickedId = String(item.categoryId);
+            currentCategoryId = (currentCategoryId === clickedId) ? "" : clickedId;
+            if (categorySelect) categorySelect.value = currentCategoryId;
+            loadData();
+        });
+    }
+
+    if (charts.revenue) {
+        charts.revenue.on("click", (params) => {
+            if (!params || !params.name) return;
+            const labelDate = String(params.name).trim();
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(labelDate)) {
+                openDrilldown("Chi tiết đơn hàng kỳ " + labelDate, {});
+                return;
+            }
+            let toDate = labelDate;
+            if (lastRangeGroupByWeek) {
+                const d = new Date(labelDate + "T00:00:00");
+                d.setDate(d.getDate() + 6);
+                toDate = d.toISOString().slice(0, 10);
+            }
+            const title = lastRangeGroupByWeek
+                ? `Chi tiết đơn hàng tuần ${labelDate} → ${toDate}`
+                : `Chi tiết đơn hàng ngày ${labelDate}`;
+            openDrilldown(title, { range: "custom", from: labelDate, to: toDate });
+        });
+    }
+
+    if (charts.network) {
+        charts.network.on("click", (params) => {
+            if (params && params.dataType === "node" && params.data && params.data.id) {
+                openDrilldown("Đơn hàng chứa: " + params.data.name, { productId: params.data.id });
+            }
+        });
+    }
+
+    if (closeDrilldownBtn && drilldownModal) {
+        closeDrilldownBtn.addEventListener("click", () => drilldownModal.classList.remove("is-open"));
+        drilldownModal.addEventListener("click", (e) => {
+            if (e.target === drilldownModal) drilldownModal.classList.remove("is-open");
+        });
+    }
+
     if (rangeSelect) {
         rangeSelect.addEventListener("change", () => {
             const isCustom = rangeSelect.value === "custom";
@@ -406,6 +601,30 @@
             if (!isCustom) {
                 loadData();
             }
+        });
+    }
+
+    if (categorySelect) {
+        categorySelect.addEventListener("change", () => {
+            currentCategoryId = categorySelect.value;
+            loadData();
+        });
+    }
+
+    if (utmSelect) {
+        utmSelect.addEventListener("change", () => {
+            currentUtmSource = utmSelect.value;
+            loadData();
+        });
+    }
+
+    if (clearFiltersBtn) {
+        clearFiltersBtn.addEventListener("click", () => {
+            currentCategoryId = "";
+            currentUtmSource = "";
+            if (categorySelect) categorySelect.value = "";
+            if (utmSelect) utmSelect.value = "";
+            loadData();
         });
     }
 

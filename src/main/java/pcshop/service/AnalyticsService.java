@@ -56,14 +56,14 @@ public class AnalyticsService {
         return new DateRange(from, to, start, end, days, groupByWeek);
     }
 
-    public Map<String, Object> getDashboardPayload(DateRange range) {
+    public Map<String, Object> getDashboardPayload(DateRange range, Integer categoryId, String utmSource) {
         Map<String, Object> payload = new LinkedHashMap<>();
 
-        Map<String, Object> kpis = analyticsDAO.getOrderKpis(range.from(), range.to());
+        Map<String, Object> kpis = analyticsDAO.getOrderKpis(range.from(), range.to(), categoryId);
         long savedConfigs = analyticsDAO.countSavedConfigs(range.from(), range.to());
         long quotesCreated = analyticsDAO.countQuotes(range.from(), range.to());
 
-        Map<String, Long> funnelMap = analyticsDAO.getFunnelCounts(range.from(), range.to());
+        Map<String, Long> funnelMap = analyticsDAO.getFunnelCounts(range.from(), range.to(), utmSource);
         long productView = funnelMap.getOrDefault("product_view", 0L);
         long buildStarted = funnelMap.getOrDefault("build_started", 0L);
         long componentSelected = funnelMap.getOrDefault("component_selected", 0L);
@@ -71,7 +71,7 @@ public class AnalyticsService {
         long shareConfig = funnelMap.getOrDefault("share_configuration", 0L);
         long beginCheckout = funnelMap.getOrDefault("begin_checkout", 0L);
         long purchaseEvents = funnelMap.getOrDefault("purchase", 0L);
-        long buildConverted = analyticsDAO.countBuildConvertedSessions(range.from(), range.to());
+        long buildConverted = analyticsDAO.countBuildConvertedSessions(range.from(), range.to(), utmSource);
 
         double buildConversionRate = buildStarted > 0 ? (buildConverted * 100.0 / buildStarted) : 0.0;
 
@@ -90,7 +90,7 @@ public class AnalyticsService {
         funnelSteps.add(funnelStep("Bắt đầu thanh toán", beginCheckout));
         funnelSteps.add(funnelStep("Mua hàng thành công", purchaseEvents));
 
-        List<Map<String, Object>> pairs = analyticsDAO.getCoPurchasedPairs(range.from(), range.to(), 18);
+        List<Map<String, Object>> pairs = analyticsDAO.getCoPurchasedPairs(range.from(), range.to(), categoryId, 18);
         Map<String, Object> networkGraph = buildCoPurchaseGraph(pairs);
 
         payload.put("range", Map.of(
@@ -99,14 +99,23 @@ public class AnalyticsService {
                 "days", range.days(),
                 "groupByWeek", range.groupByWeek()
         ));
+        payload.put("filters", Map.of(
+                "categoryId", categoryId != null ? categoryId : 0,
+                "utmSource", utmSource != null ? utmSource : ""
+        ));
+        payload.put("filterOptions", analyticsDAO.getFilterOptions());
         payload.put("kpis", kpis);
-        payload.put("revenueSeries", analyticsDAO.getRevenueSeries(range.from(), range.to(), range.groupByWeek()));
-        payload.put("categoryMargins", analyticsDAO.getCategoryMargin(range.from(), range.to()));
+        payload.put("revenueSeries", analyticsDAO.getRevenueSeries(range.from(), range.to(), range.groupByWeek(), categoryId));
+        payload.put("categoryMargins", analyticsDAO.getCategoryMargin(range.from(), range.to(), categoryId));
         payload.put("coPurchaseNetwork", networkGraph);
         payload.put("funnel", funnelSteps);
-        payload.put("utmTraffic", analyticsDAO.getUtmTraffic(range.from(), range.to()));
+        payload.put("utmTraffic", analyticsDAO.getUtmTraffic(range.from(), range.to(), utmSource));
         payload.put("security", analyticsDAO.getSecuritySummary(range.from(), range.to()));
         return payload;
+    }
+
+    public List<Map<String, Object>> getDrilldownOrders(DateRange range, Integer categoryId, Integer productId) {
+        return analyticsDAO.getDrilldownOrders(range.from(), range.to(), categoryId, productId, 30);
     }
 
     private Map<String, Object> funnelStep(String name, long value) {

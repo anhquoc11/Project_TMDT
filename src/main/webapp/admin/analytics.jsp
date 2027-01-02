@@ -47,6 +47,48 @@
             text-align: left;
         }
         .analytics-table th { font-weight: 700; color: var(--navy-dark); background: #f8fafc; }
+        .filter-pill-bar {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            padding: 10px 14px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            color: #1e40af;
+        }
+        .drilldown-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .drilldown-backdrop.is-open { display: flex; }
+        .drilldown-modal {
+            background: #fff;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 820px;
+            max-height: 82vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+        }
+        .drilldown-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .drilldown-body { padding: 16px 20px; overflow-y: auto; }
         @media (max-width: 1100px) {
             .kpi-grid { grid-template-columns: repeat(2, 1fr); }
             .chart-grid-2, .chart-grid-equal { grid-template-columns: 1fr; }
@@ -73,6 +115,12 @@
                         <option value="90d">90 ngày gần nhất</option>
                         <option value="custom">Tùy chọn</option>
                     </select>
+                    <select id="analyticsCategory" class="form-control" style="width: auto; padding: 8px 14px; font-size: 0.88rem;">
+                        <option value="">Tất cả danh mục</option>
+                    </select>
+                    <select id="analyticsUtmSource" class="form-control" style="width: auto; padding: 8px 14px; font-size: 0.88rem;">
+                        <option value="">Tất cả kênh UTM</option>
+                    </select>
                     <div id="customRangeBox" style="display: none; gap: 8px; align-items: center;">
                         <input id="analyticsFrom" type="date" class="form-control" style="width: auto; padding: 6px 10px; font-size: 0.85rem;">
                         <span>-</span>
@@ -80,6 +128,11 @@
                         <button id="applyAnalyticsRange" type="button" class="btn btn-primary" style="padding: 7px 14px; font-size: 0.85rem;">Áp dụng</button>
                     </div>
                 </div>
+            </div>
+
+            <div id="activeFilterBar" class="filter-pill-bar">
+                <span id="activeFilterText"></span>
+                <button id="clearAnalyticsFilters" type="button" class="btn" style="padding: 4px 10px; font-size: 0.8rem; background: #fff; border: 1px solid #93c5fd; color: #1e40af; border-radius: 6px; cursor: pointer;">Xóa bộ lọc chéo</button>
             </div>
 
             <!-- KPI CHUYỂN ĐỔI BUILD PC -->
@@ -109,7 +162,10 @@
             <!-- NETWORK GRAPH + BẢNG CẶP MUA KÈM -->
             <section class="chart-grid-2">
                 <div class="panel-card">
-                    <h3 style="font-size: 1rem; font-weight: 700; color: var(--navy-dark); margin-bottom: 12px;">Mạng lưới cặp linh kiện hay được mua kèm nhau</h3>
+                    <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                        <h3 style="font-size: 1rem; font-weight: 700; color: var(--navy-dark); margin: 0;">Mạng lưới cặp linh kiện hay được mua kèm nhau</h3>
+                        <span style="font-size: 0.78rem; color: var(--text-muted);">Bấm vào nút sản phẩm để xem đơn hàng (Drill-down)</span>
+                    </div>
                     <div id="coPurchaseChart" class="chart-box-tall"></div>
                 </div>
                 <div class="panel-card">
@@ -138,7 +194,10 @@
                     <div id="funnelChart" class="chart-box"></div>
                 </div>
                 <div class="panel-card">
-                    <h3 style="font-size: 1rem; font-weight: 700; color: var(--navy-dark); margin-bottom: 12px;">Biên lợi nhuận theo danh mục</h3>
+                    <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                        <h3 style="font-size: 1rem; font-weight: 700; color: var(--navy-dark); margin: 0;">Biên lợi nhuận theo danh mục</h3>
+                        <span style="font-size: 0.78rem; color: var(--text-muted);">Bấm vào thanh để lọc chéo (Cross-filter)</span>
+                    </div>
                     <div id="categoryChart" class="chart-box"></div>
                 </div>
             </section>
@@ -192,6 +251,33 @@
         </main>
     </div>
 
-    <script src="${pageContext.request.contextPath}/js/admin-dashboard.js?v=2" defer></script>
+    <div id="drilldownModal" class="drilldown-backdrop" role="dialog" aria-modal="true" aria-labelledby="drilldownTitle">
+        <div class="drilldown-modal">
+            <div class="drilldown-head">
+                <h3 id="drilldownTitle" style="margin: 0; font-size: 1.05rem; color: var(--navy-dark);">Chi tiết đơn hàng (Drill-down)</h3>
+                <button id="closeDrilldown" type="button" style="border: none; background: transparent; font-size: 1.3rem; cursor: pointer; color: #64748b;">&times;</button>
+            </div>
+            <div class="drilldown-body">
+                <table class="analytics-table">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Thời gian</th>
+                            <th>Khách hàng</th>
+                            <th>Sản phẩm</th>
+                            <th style="text-align:right;">SL</th>
+                            <th style="text-align:right;">Doanh thu</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="drilldownBody">
+                        <tr><td colspan="7" style="text-align:center;color:#64748b;">Đang tải...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="${pageContext.request.contextPath}/js/admin-dashboard.js?v=3" defer></script>
 </body>
 </html>
